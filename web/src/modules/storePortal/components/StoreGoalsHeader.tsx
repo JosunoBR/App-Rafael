@@ -64,8 +64,6 @@ export const StoreGoalsHeader: React.FC<StoreGoalsHeaderProps> = ({
   const ritmoMeta = faltaMeta > 0 ? faltaMeta / diasRestantes : 0;
   const ritmoSuperMeta = faltaSuperMeta > 0 ? faltaSuperMeta / diasRestantes : 0;
 
-  const comissaoSuperMeta = currentSales * 0.003;
-
   const formatMonthTitle = (mesAno: string) => {
     try {
       const [ano, mes] = mesAno.split('-');
@@ -288,13 +286,6 @@ export const StoreGoalsHeader: React.FC<StoreGoalsHeaderProps> = ({
             </span>
           </div>
         )}
-
-        {/* Chip Comissão Prevista (Fixo no canto direito) */}
-        <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-purple-50 dark:bg-purple-950/40 border border-purple-200/80 dark:border-purple-900/60 text-xs ml-auto shadow-2xs">
-          <Trophy className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
-          <span className="text-slate-600 dark:text-slate-300">Comissão Prevista:</span>
-          <span className="font-extrabold text-purple-900 dark:text-purple-300">{formatMoney(comissaoSuperMeta)}</span>
-        </div>
 
       </div>
 

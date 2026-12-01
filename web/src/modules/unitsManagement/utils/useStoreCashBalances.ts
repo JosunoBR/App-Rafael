@@ -4,6 +4,7 @@ import type { StoreCashBalance } from '../types/unitsCash.types';
 
 type Snapshot = { rows: StoreCashBalance[]; loading: boolean; error: string };
 type Entry = { snapshot: Snapshot; listeners: Set<() => void>; request?: Promise<void> };
+const CASH_WITHDRAWAL_TYPES = new Set(['deposito', 'vale_funcionario', 'pagamento']);
 const balancesByPeriod = new Map<string, Entry>();
 function getEntry(key: string): Entry {
   let entry = balancesByPeriod.get(key);
@@ -27,9 +28,9 @@ async function refresh(entry: Entry, selectedMonth: string) {
         const approved = closings.filter((row: any) => row.storeId === store.id && row.status === 'aprovado');
         const movements = approved.map((row: any) => {
           const expenses = row.expenses.map((expense: any) => ({ id: expense.id, descricao: expense.description,
-            valor: expense.amountCents / 100, tipo: (expense.movementType ?? 'despesa') as 'despesa' | 'deposito' | 'vale_funcionario', categoria: 'outros' as const }));
+            valor: expense.amountCents / 100, tipo: (expense.movementType ?? 'despesa') as 'despesa' | 'deposito' | 'vale_funcionario' | 'pagamento', categoria: 'outros' as const }));
           const totalDespesas = expenses.filter((expense: { tipo: string }) => expense.tipo === 'despesa').reduce((sum: number, expense: { valor: number }) => sum + expense.valor, 0);
-          const sangriaDia = expenses.filter((expense: { tipo: string }) => expense.tipo === 'deposito' || expense.tipo === 'vale_funcionario').reduce((sum: number, expense: { valor: number }) => sum + expense.valor, 0);
+          const sangriaDia = expenses.filter((expense: { tipo: string }) => CASH_WITHDRAWAL_TYPES.has(expense.tipo)).reduce((sum: number, expense: { valor: number }) => sum + expense.valor, 0);
           return { data: row.closingDate, dataFormatada: row.closingDate.split('-').reverse().join('/'),
             diaSemana: '', entradaDinheiro: row.cashCents / 100, despesas: expenses, totalDespesas, sangriaDia,
             saldoLiquidoDia: row.cashCents / 100 - totalDespesas - sangriaDia, responsavel: row.submittedByName || '', memorando: row.memo };

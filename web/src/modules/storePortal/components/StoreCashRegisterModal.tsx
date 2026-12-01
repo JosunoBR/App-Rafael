@@ -95,6 +95,13 @@ const BrlCurrencyInput: React.FC<BrlCurrencyInputProps> = ({
   );
 };
 
+const EXPENSE_TYPE_PLACEHOLDER: Record<NonNullable<ExpenseItem['tipo']>, string> = {
+  despesa: 'Descrição da despesa',
+  deposito: 'Descrição do depósito',
+  vale_funcionario: 'Descrição do vale funcionário',
+  pagamento: 'Descrição do pagamento'
+};
+
 interface StoreCashRegisterModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -203,6 +210,8 @@ export const StoreCashRegisterModal: React.FC<StoreCashRegisterModalProps> = ({
   const totalDepositos = despesas.filter(item => item.tipo === 'deposito').reduce((sum, item) => sum + (Number(item.valor) || 0), 0);
 
   const totalVales = despesas.filter(item => item.tipo === 'vale_funcionario').reduce((sum, item) => sum + (Number(item.valor) || 0), 0);
+
+  const totalPagamentos = despesas.filter(item => item.tipo === 'pagamento').reduce((sum, item) => sum + (Number(item.valor) || 0), 0);
 
   // Soma dos meios de pagamento
   const totalMeios =
@@ -519,7 +528,7 @@ export const StoreCashRegisterModal: React.FC<StoreCashRegisterModalProps> = ({
             <div className="flex items-center justify-between">
               <div>
                 <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-300">
-                  Despesas / Depósitos / Vales do Dia
+                  Despesas / Depósitos / Vales / Pagamentos do Dia
                 </h3>
                 <p className="text-[11px] text-slate-500 dark:text-slate-400">
                   Gastos e saídas pagas diretamente pelo caixa da loja
@@ -546,10 +555,20 @@ export const StoreCashRegisterModal: React.FC<StoreCashRegisterModalProps> = ({
                     <span className="text-[11px] font-bold text-slate-400 w-4">
                       {idx + 1}.
                     </span>
-                    <select aria-label={`Tipo da saída ${idx + 1}`} value={item.tipo ?? 'despesa'} onChange={event => handleUpdateExpense(item.id, 'tipo', event.target.value)} className="w-32 sm:w-36 px-2 py-1.5 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800"><option value="despesa">Despesa</option><option value="deposito">Depósito</option><option value="vale_funcionario">Vale funcionário</option></select>
+                    <select
+                      aria-label={`Tipo da saída ${idx + 1}`}
+                      value={item.tipo ?? 'despesa'}
+                      onChange={event => handleUpdateExpense(item.id, 'tipo', event.target.value)}
+                      className="w-32 sm:w-36 px-2 py-1.5 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800"
+                    >
+                      <option value="despesa">Despesa</option>
+                      <option value="deposito">Depósito</option>
+                      <option value="vale_funcionario">Vale funcionário</option>
+                      <option value="pagamento">Pagamento</option>
+                    </select>
                     <input
                       type="text"
-                      placeholder={item.tipo === 'vale_funcionario' ? 'Descrição do vale funcionário' : item.tipo === 'deposito' ? 'Descrição do depósito' : 'Descrição da despesa'}
+                      placeholder={EXPENSE_TYPE_PLACEHOLDER[item.tipo ?? 'despesa']}
                       value={item.descricao}
                       onChange={(e) => handleUpdateExpense(item.id, 'descricao', e.target.value)}
                       className="flex-1 min-w-0 px-2.5 py-1.5 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white outline-hidden focus:ring-1 focus:ring-emerald-500"
@@ -574,8 +593,11 @@ export const StoreCashRegisterModal: React.FC<StoreCashRegisterModalProps> = ({
                   </div>
                 ))}
 
-                <div className="flex flex-wrap justify-end gap-y-1 pt-1 text-xs font-extrabold text-slate-700 dark:text-slate-300">
-                  Total de Despesas: <span className="text-rose-600 dark:text-rose-400 ml-1.5">{formatCurrency(totalDespesas, true)}</span><span className="ml-3">Depósitos: {formatCurrency(totalDepositos, true)}</span><span className="ml-3">Vales: {formatCurrency(totalVales, true)}</span>
+                <div className="flex flex-wrap justify-end gap-x-3 gap-y-1 pt-1 text-xs font-extrabold text-slate-700 dark:text-slate-300">
+                  <span>Total de Despesas: <span className="text-rose-600 dark:text-rose-400">{formatCurrency(totalDespesas, true)}</span></span>
+                  <span>Depósitos: {formatCurrency(totalDepositos, true)}</span>
+                  <span>Vales: {formatCurrency(totalVales, true)}</span>
+                  <span>Pagamentos: {formatCurrency(totalPagamentos, true)}</span>
                 </div>
               </div>
             )}

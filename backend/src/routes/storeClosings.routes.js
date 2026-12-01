@@ -4,6 +4,7 @@ const { authMiddleware } = require('../middlewares/auth.middleware');
 const { requirePermission } = require('../middlewares/rbac.middleware');
 const { queryAll, queryOne, execute, withTransaction } = require('../config/database');
 const { balanceAtDateSql } = require('../services/storeCashBalance.service');
+const { EXPENSE_TYPES } = require('../migrations/storeExpenseTypes');
 
 const router = Router();
 router.use(authMiddleware);
@@ -67,7 +68,7 @@ router.put('/:storeId/:date', requirePermission('units:submit', 'unidade'), acti
   const expenses = data.despesas.map(item => {
     if (!item || typeof item.descricao !== 'string' || !item.descricao.trim() || item.descricao.length > 500) throw fail('Descrição do gasto inválida.');
     const movementType = item.tipo ?? 'despesa';
-    if (!['despesa','deposito','vale_funcionario'].includes(movementType)) throw fail('Tipo de saída inválido. Selecione Despesa, Depósito ou Vale funcionário.');
+    if (!EXPENSE_TYPES.includes(movementType)) throw fail('Tipo de saída inválido. Selecione Despesa, Depósito, Vale funcionário ou Pagamento.');
     const amount = cents(item.valor);
     if (!amount) throw fail('O valor da saída deve ser maior que zero.');
     return { id: randomUUID(), description: item.descricao.trim(), amount, movementType };

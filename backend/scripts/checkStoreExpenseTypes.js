@@ -23,10 +23,11 @@ const { ensureStoreExpenseTypes } = require('../src/migrations/storeExpenseTypes
       assert.equal(db.exec('SELECT movementType FROM store_daily_expenses')[0].values[0][0], 'despesa');
       assert.equal(db.exec("SELECT COUNT(*) FROM sqlite_master WHERE name='idx_expense_test'")[0].values[0][0], 1);
       db.run("INSERT INTO store_daily_expenses VALUES('vale','closing','Vale funcionário',10000,NULL,'vale_funcionario')");
+      db.run("INSERT INTO store_daily_expenses VALUES('pagamento','closing','Pagamento',12000,NULL,'pagamento')");
       assert.throws(() => db.run("INSERT INTO store_daily_expenses VALUES('invalid','closing','Inválido',100,NULL,'outro')"));
       assert.throws(() => db.run("INSERT INTO store_daily_expenses VALUES('orphan','missing','Inválido',100,NULL,'vale_funcionario')"));
       assert.equal(db.exec('PRAGMA foreign_key_check').length, 0);
     } finally { db.close(); }
   }
-  console.log('Tipos de saída: migração preserva registros, vínculos e índices, aceita vale funcionário, mantém restrições e pode ser repetida.');
+  console.log('Tipos de saída: migração preserva registros, vínculos e índices, aceita vale funcionário e pagamento, mantém restrições e pode ser repetida.');
 })().catch(error => { console.error(error); process.exitCode = 1; });

@@ -10,7 +10,7 @@ export type ExpenseCategory =
 export interface StoreExpenseRecord {
   id: string;
   descricao: string;
-  tipo?: 'despesa' | 'deposito' | 'vale_funcionario';
+  tipo?: 'despesa' | 'deposito' | 'vale_funcionario' | 'pagamento';
   valor: number;
   hora?: string;
   categoria: ExpenseCategory;

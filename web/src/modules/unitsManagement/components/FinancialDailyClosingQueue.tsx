@@ -992,7 +992,7 @@ export const FinancialDailyClosingQueue: React.FC<FinancialDailyClosingQueueProp
                       <div className="space-y-1">
                         {inspectingClosing.despesas.map((d, i) => (
                           <div key={d.id} className="p-2 rounded-xl bg-slate-50 dark:bg-slate-800 flex items-center justify-between">
-                            <span>{i + 1}. {d.tipo === 'vale_funcionario' ? 'Vale funcionário' : d.tipo === 'deposito' ? 'Depósito' : 'Despesa'}: {d.descricao}</span>
+                            <span>{i + 1}. {d.tipo === 'vale_funcionario' ? 'Vale funcionário' : d.tipo === 'deposito' ? 'Depósito' : d.tipo === 'pagamento' ? 'Pagamento' : 'Despesa'}: {d.descricao}</span>
                             <span className="font-bold text-rose-600 dark:text-rose-400">{formatCurrency(d.valor, true)}</span>
                           </div>
                         ))}

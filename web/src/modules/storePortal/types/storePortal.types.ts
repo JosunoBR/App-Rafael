@@ -4,7 +4,7 @@ export type StorePortalStyle = 'hero' | 'split' | 'erica' | 'classic';
 export interface ExpenseItem {
   id: string;
   descricao: string;
-  tipo?: 'despesa' | 'deposito' | 'vale_funcionario';
+  tipo?: 'despesa' | 'deposito' | 'vale_funcionario' | 'pagamento';
   valor: number;
 }
 

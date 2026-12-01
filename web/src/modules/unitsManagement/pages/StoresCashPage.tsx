@@ -167,7 +167,7 @@ export const StoresCashPage: React.FC<StoresCashPageProps> = ({
               Lista Dinâmica Integrada ao Cadastro
             </span>
             <span>•</span>
-            <span>Saldo de referência mais os movimentos aprovados posteriores: entradas em dinheiro menos despesas, depósitos e vales.</span>
+            <span>Saldo de referência mais os movimentos aprovados posteriores: entradas em dinheiro menos despesas, depósitos, vales e pagamentos.</span>
           </div>
 
 
@@ -229,7 +229,7 @@ export const StoresCashPage: React.FC<StoresCashPageProps> = ({
         <div className="p-5 rounded-3xl bg-white dark:bg-[#0B132B] border border-slate-200 dark:border-slate-800 shadow-sm">
           <div className="flex items-center justify-between mb-2">
             <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              Depósitos / Vales
+              Depósitos / Vales / Pagamentos
             </span>
             <ShieldAlert className="w-4 h-4 text-amber-500" />
           </div>
@@ -237,7 +237,7 @@ export const StoresCashPage: React.FC<StoresCashPageProps> = ({
             - {formatCurrency(totalSangriasRede)}
           </div>
           <p className="text-[11px] text-slate-400 mt-1">
-            Depósitos e vales para funcionários
+            Depósitos, vales e pagamentos
           </p>
         </div>
 

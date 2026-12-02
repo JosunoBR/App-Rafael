@@ -4,12 +4,14 @@ const announcements = require('../services/franchiseAnnouncements.service');
 
 const router = Router();
 router.use(authMiddleware);
-router.use((req, res, next) => {
-  if (req.user.role !== 'root' && req.user.id !== 'usr_root') {
-    return res.status(403).json({ error: 'Acesso restrito ao administrador raiz.' });
-  }
-  next();
-});
+
+const canManage = user => user.role === 'root' || user.id === 'usr_root' ||
+  (user.role !== 'unidade' && user.permissions?.['franchise:announcements:manage'] !== false &&
+    (user.role === 'diretoria' || user.role === 'faturamento' || user.permissions?.['franchise:announcements:manage'] === true));
+const managerOnly = (req, res, next) => canManage(req.user) ? next() :
+  res.status(403).json({ error: 'Sem permissão para gerenciar comunicados.' });
+const storeOnly = (req, res, next) => req.user.storeId && req.user.permissions?.['nav:franchise_announcements'] !== false ? next() :
+  res.status(403).json({ error: 'Acesso à caixa de entrada indisponível.' });
 
 const action = work => async (req, res) => {
   try {
@@ -21,8 +23,10 @@ const action = work => async (req, res) => {
   }
 };
 
-router.get('/', action(() => announcements.list()));
-router.post('/', action(req => announcements.publish(req.user, req.body)));
-router.post('/:id/archive', action(req => announcements.archive(req.user, req.params.id)));
+router.get('/inbox', storeOnly, action(req => announcements.inbox(req.user)));
+router.post('/:id/read', storeOnly, action(req => announcements.markRead(req.user, req.params.id)));
+router.get('/', managerOnly, action(() => announcements.list()));
+router.post('/', managerOnly, action(req => announcements.publish(req.user, req.body)));
+router.post('/:id/archive', managerOnly, action(req => announcements.archive(req.user, req.params.id)));
 
 module.exports = router;

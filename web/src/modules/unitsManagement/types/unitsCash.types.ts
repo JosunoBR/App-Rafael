@@ -38,11 +38,12 @@ export interface StoreCashBalance {
   lojaNome: string;
   cidade: string;
   responsavel: string;
-  fundoDeCaixa: number; // Troco fixo da loja
-  totalEntradasDinheiro: number; // Soma de dinheiro que entrou no mês
+  saldoReferencia: number; // Último saldo de referência da loja, quando houver
+  dataReferencia: string | null;
+  totalEntradasDinheiro: number; // Aprovado após a referência, até hoje
   totalDespesas: number; // Soma de todos os gastos pagos pelo caixa
   totalSangrias: number; // Retiradas para depósito em conta
-  saldoAtualEmCaixa: number; // fundoDeCaixa + totalEntradas - totalDespesas - totalSangrias
+  saldoAtualEmCaixa: number; // saldoReferencia + totalEntradas - totalDespesas - totalSangrias
   ultimaAtualizacao: string;
   alertaSangria?: boolean; // Alerta se saldo em dinheiro ultrapassar limite seguro (ex: > R$ 3.000)
   movimentacoes: StoreDailyCashMovement[];

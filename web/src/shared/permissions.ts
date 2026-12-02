@@ -62,7 +62,8 @@ export function hasPermission(userOrRole: UserLike, code: string): boolean {
   }
 
   // 1. Root e Diretoria possuem acesso irrestrito
-  if (role === 'unidade') return ['nav:store_portal','units:submit','units:view_goals','nav:near_expiry'].includes(code) && permissions?.[code] !== false;
+  if (role === 'unidade') return code === 'nav:franchise_documents' ? permissions?.[code] === true :
+    ['nav:store_portal','units:submit','units:view_goals','nav:near_expiry','nav:franchise_announcements','nav:franchise_checklists','nav:franchise_purchases','nav:franchise_agenda','nav:franchise_implementation','nav:franchise_analytics','nav:franchise_university','nav:franchise_nes','nav:franchise_nps','nav:franchise_journey','nav:franchise_lgpd','nav:franchise_units'].includes(code) && permissions?.[code] !== false;
   if (isRoot || role === 'diretoria') {
     return true;
   }

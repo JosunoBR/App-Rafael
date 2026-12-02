@@ -109,7 +109,7 @@ async function findWorkbook() {
           commission: row.commission, superCommission: row.superCommission, profitSheet: link.profitSheet, costName: link.costName };
       }) };
     }
-    // Fechamentos aprovados substituem a estimativa importada no mesmo mês/ano.
+    // Fechamentos aprovados preenchem meses sem histórico consolidado no mesmo mês/ano.
     const actualSales = await queryAll(`SELECT storeId,substr(closingDate,1,4) AS year,
       CAST(substr(closingDate,6,2) AS INTEGER) AS month,SUM(salesCents) AS amountCents
       FROM store_daily_closings WHERE status='aprovado'
@@ -127,6 +127,8 @@ async function findWorkbook() {
           profitSheet: null, costName: '' };
         months[key].stores.push(store);
       }
+      const existingSale = store.sales.find(item => item.year === Number(actual.year));
+      if (existingSale && existingSale.value !== null && existingSale.value !== undefined) continue;
       store.sales = store.sales.filter(item => item.year !== Number(actual.year));
       store.sales.push({ year: Number(actual.year), value: actual.amountCents / 100 });
       years.add(Number(actual.year));

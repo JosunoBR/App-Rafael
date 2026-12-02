@@ -18,6 +18,7 @@ const cents = value => {
   return Math.round(value * 100);
 };
 const validDate = date => typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date) && !Number.isNaN(Date.parse(date)) && new Date(date).toISOString().slice(0, 10) === date;
+const businessDate = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
 const isDirector = user => ['root', 'diretoria'].includes(user.role) || user.id === 'usr_root';
 const allowedStore = (req, storeId) => isDirector(req.user) || (req.user.role === 'unidade' && req.user.storeId === storeId);
 
@@ -38,12 +39,49 @@ router.get('/', (req,res,next) => requirePermission(req.user.role === 'unidade' 
 }));
 
 router.get('/cash-balances', requirePermission('nav:units_cash', 'faturamento'), action(async req => {
-  if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(req.query.month || '')) throw fail('Mês inválido.');
-  const [year,month] = req.query.month.split('-').map(Number);
-  const endDate = `${req.query.month}-${new Date(Date.UTC(year,month,0)).getUTCDate()}`;
+  const requestedMonth = req.query.month;
+  if (requestedMonth !== undefined && (typeof requestedMonth !== 'string' || !/^\d{4}-(0[1-9]|1[0-2])$/.test(requestedMonth))) throw fail('Mês inválido.');
+  const endDate = requestedMonth ? (() => {
+    const [year,month] = requestedMonth.split('-').map(Number);
+    return `${requestedMonth}-${new Date(Date.UTC(year,month,0)).getUTCDate()}`;
+  })() : businessDate();
   return queryAll(`WITH period AS (SELECT ? AS endDate) SELECT s.id AS storeId,
     ${balanceAtDateSql('s.id','period.endDate')} AS balanceCents
     FROM stores s CROSS JOIN period`, [endDate]);
+}));
+
+// Current cash position and the approved movements after each store's latest reference.
+// No month filter: this screen is a live position, not a monthly report.
+router.get('/cash-overview', requirePermission('nav:units_cash', 'faturamento'), action(async () => {
+  const asOfDate = businessDate();
+  const referenceDateSql = `(SELECT MAX(r.effectiveDate) FROM store_cash_references r WHERE r.storeId=s.id AND r.effectiveDate<=period.endDate)`;
+  const balances = await queryAll(`WITH period AS (SELECT ? AS endDate)
+    SELECT s.id AS storeId, ${referenceDateSql} AS referenceDate,
+    COALESCE((SELECT r.amountCents FROM store_cash_references r WHERE r.storeId=s.id AND r.effectiveDate=${referenceDateSql}),0) AS referenceCents,
+    ${balanceAtDateSql('s.id','period.endDate')} AS balanceCents
+    FROM stores s CROSS JOIN period`, [asOfDate]);
+  const rows = await queryAll(`SELECT c.id,c.storeId,c.closingDate,c.cashCents,c.submittedByName,c.memo,c.updatedAt,
+    e.id AS expenseId,e.description AS expenseDescription,e.amountCents AS expenseAmountCents,e.movementType
+    FROM store_daily_closings c LEFT JOIN store_daily_expenses e ON e.closingId=c.id
+    WHERE c.status='aprovado' AND c.closingDate<=?
+      AND c.closingDate>COALESCE((SELECT MAX(r.effectiveDate) FROM store_cash_references r
+        WHERE r.storeId=c.storeId AND r.effectiveDate<=?), '')
+    ORDER BY c.closingDate DESC,c.id,e.id`, [asOfDate, asOfDate]);
+  const movements = new Map();
+  for (const row of rows) {
+    let movement = movements.get(row.id);
+    if (!movement) {
+      movement = { id: row.id, storeId: row.storeId, closingDate: row.closingDate,
+        cashCents: row.cashCents, submittedByName: row.submittedByName, memo: row.memo,
+        updatedAt: row.updatedAt, expenses: [] };
+      movements.set(row.id, movement);
+    }
+    if (row.expenseId !== null) movement.expenses.push({ id: row.expenseId,
+      description: row.expenseDescription, amountCents: row.expenseAmountCents, movementType: row.movementType });
+  }
+  const byStore = new Map(balances.map(balance => [balance.storeId, { ...balance, movements: [] }]));
+  for (const movement of movements.values()) byStore.get(movement.storeId)?.movements.push(movement);
+  return { asOfDate, stores: [...byStore.values()] };
 }));
 
 router.get('/monthly-sales', requirePermission('nav:units_history', 'financeiro'), action(async () => {

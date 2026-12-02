@@ -130,7 +130,7 @@ export function AnnouncementsPage() {
               {stores.length ? <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">{stores.map(store => <label key={store.id} className="flex items-center gap-2 text-xs text-slate-700 dark:text-slate-200"><input type="checkbox" checked={storeIds.includes(store.id)} onChange={() => toggleStore(store.id)} /> {store.name}</label>)}</div> : <p className="text-xs text-slate-500">Nenhuma unidade ativa disponível.</p>}
             </div>}
           </fieldset>
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4 dark:border-slate-800"><p className="text-xs text-slate-500 dark:text-slate-400">Após publicar, o conteúdo é preservado no histórico. A confirmação de leitura será implementada na etapa da loja.</p><button disabled={saving || (audience === 'selected' && !stores.length)} type="submit" className="rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-emerald-500 disabled:cursor-not-allowed disabled:opacity-50">{saving ? 'Publicando...' : 'Publicar comunicado'}</button></div>
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4 dark:border-slate-800"><p className="text-xs text-slate-500 dark:text-slate-400">Após publicar, o conteúdo é preservado no histórico. A unidade pode confirmar a leitura dos comunicados recebidos.</p><button disabled={saving || (audience === 'selected' && !stores.length)} type="submit" className="rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-emerald-500 disabled:cursor-not-allowed disabled:opacity-50">{saving ? 'Publicando...' : 'Publicar comunicado'}</button></div>
         </form>
       )}
 

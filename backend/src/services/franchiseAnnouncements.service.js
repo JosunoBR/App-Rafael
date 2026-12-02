@@ -25,6 +25,42 @@ async function list() {
   return announcements.map(row => ({ ...row, storeIds: idsByAnnouncement.get(row.id) || [] }));
 }
 
+function requireStore(actor) {
+  if (!actor.storeId) throw invalid('Usuário sem unidade vinculada.', 403);
+  return actor.storeId;
+}
+
+async function inbox(actor) {
+  const storeId = requireStore(actor);
+  return queryAll(`
+    SELECT a.id,a.title,a.body,a.authorName,a.createdAt,a.audience,r.readAt
+    FROM franchise_announcements a
+    LEFT JOIN franchise_announcement_reads r ON r.announcementId=a.id AND r.userId=?
+    WHERE a.status='published' AND (a.audience='all' OR EXISTS (
+      SELECT 1 FROM franchise_announcement_targets t WHERE t.announcementId=a.id AND t.storeId=?
+    ))
+    ORDER BY a.createdAt DESC LIMIT 200
+  `, [actor.id, storeId]);
+}
+
+async function markRead(actor, id) {
+  const storeId = requireStore(actor);
+  if (typeof id !== 'string' || !/^[0-9a-f-]{36}$/i.test(id)) throw invalid('Comunicado inválido.');
+  return withTransaction(async () => {
+    const visible = await queryOne(`
+      SELECT a.id FROM franchise_announcements a
+      WHERE a.id=? AND a.status='published' AND (a.audience='all' OR EXISTS (
+        SELECT 1 FROM franchise_announcement_targets t WHERE t.announcementId=a.id AND t.storeId=?
+      ))
+    `, [id, storeId]);
+    if (!visible) throw invalid('Comunicado não encontrado.', 404);
+    await execute('INSERT OR IGNORE INTO franchise_announcement_reads(announcementId,userId,storeId,readAt) VALUES(?,?,?,?)',
+      [id, actor.id, storeId, new Date().toISOString()]);
+    const receipt = await queryOne('SELECT readAt FROM franchise_announcement_reads WHERE announcementId=? AND userId=?', [id, actor.id]);
+    return { id, readAt: receipt.readAt };
+  });
+}
+
 async function publish(actor, payload) {
   if (!payload || typeof payload !== 'object' || Array.isArray(payload)) throw invalid('Dados do comunicado inválidos.');
   const title = validatedText(payload.title, 'Título', 160);
@@ -70,4 +106,4 @@ async function archive(actor, id) {
   });
 }
 
-module.exports = { list, publish, archive };
+module.exports = { list, inbox, markRead, publish, archive };

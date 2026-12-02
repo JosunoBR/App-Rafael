@@ -4459,7 +4459,7 @@ export function App() {
               )}
 
               {/* PÁGINA 12: HISTÓRICO DE VENDAS (Matriz Multianual 2021-2026 Planilha ALS) */}
-              {isFranchiseNavTab(activeNav) && canAccessTab(currentUser, activeNav) && <FranchiseModulePage tab={activeNav} onSelectNav={handleSelectNav} />}
+              {isFranchiseNavTab(activeNav) && canAccessTab(currentUser, activeNav) && <FranchiseModulePage tab={activeNav} onSelectNav={handleSelectNav} currentUser={currentUser} />}
 
               {activeNav === 'units_history' && canAccessTab(currentUser, 'units_history') && (
                 <StoresHistoryPage currentUser={currentUser} showToast={showToast} />

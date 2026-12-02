@@ -97,10 +97,10 @@ export const StoreDailyExpensesModal: React.FC<StoreDailyExpensesModalProps> = (
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-5 border-b border-slate-100 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-900/20 shrink-0">
           <div className="p-3 rounded-2xl bg-white dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/60">
             <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-1">
-              Fundo Fixo (Troco)
+              Saldo de Referência{store.dataReferencia ? ` · ${store.dataReferencia.split('-').reverse().join('/')}` : ''}
             </span>
             <span className="text-sm sm:text-base font-black text-slate-700 dark:text-slate-300 font-mono">
-              {formatCurrency(store.fundoDeCaixa)}
+              {formatCurrency(store.saldoReferencia)}
             </span>
           </div>
 
@@ -138,7 +138,7 @@ export const StoreDailyExpensesModal: React.FC<StoreDailyExpensesModalProps> = (
             <div className="flex items-center gap-2">
               <Calendar className="w-4 h-4 text-rose-500" />
               <h3 className="text-xs font-black uppercase tracking-wider text-slate-800 dark:text-slate-200">
-                Histórico Diário de Gastos & Entradas (Novembro/2026)
+                Movimentos Aprovados após o Saldo de Referência
               </h3>
             </div>
             <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400">

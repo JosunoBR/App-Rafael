@@ -1,5 +1,7 @@
 # Diagnóstico inicial de engenharia reversa: SULTS Android
 
+> **Atualização de 01/12/2026:** o diagnóstico abaixo descreve apenas o estado inicial de 26/11. A CLI portátil do Craft Anything está agora disponível e foi executada. Consulte `ENGENHARIA_REVERSA_SULTS_INTEGRACAO_MEGA12.md` e `MAPA_PARIDADE_SULTS_MEGA12_2026-12-01.md` para os achados posteriores e a comparação atual com o código.
+
 Data: 26/11/2026 (horário de Brasília).
 
 ## Objetivo e fonte

@@ -71,6 +71,25 @@ scripts/test*.js
 backend/scripts/verify_persistence.js
 scratch*.js
 
+# Testes de integração dos módulos de franquias
+!backend/tests/
+backend/tests/*
+!backend/tests/test_franchise_announcements.js
+!backend/tests/test_franchise_checklists.js
+!backend/tests/test_franchise_purchases.js
+!backend/tests/test_franchise_agenda.js
+!backend/tests/test_franchise_projects.js
+!backend/tests/test_franchise_analytics.js
+!backend/tests/test_franchise_evidence.js
+!backend/tests/test_franchise_university.js
+!backend/tests/test_franchise_surveys.js
+!backend/tests/test_franchise_journeys.js
+!backend/tests/test_franchise_terms.js
+!backend/tests/test_franchise_directory.js
+!backend/tests/test_franchise_units.js
+!backend/tests/test_franchise_browser.js
+!backend/tests/test_store_cash_current.js
+
 # Uploads, attachments and temporary receipts
 backend/data/comprovantes/*
 !backend/data/comprovantes/.gitkeep

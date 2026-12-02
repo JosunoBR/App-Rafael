@@ -6,20 +6,13 @@ import {
   Banknote,
   Search,
   Receipt,
-  Calendar,
   Building2,
   TrendingDown,
   TrendingUp,
   FileText,
-  DollarSign,
-  Download,
-  ShieldAlert,
-  ArrowRight,
-  ChevronLeft,
-  ChevronRight
+  ShieldAlert
 } from 'lucide-react';
 import { User } from '../../../shared/types';
-import { StoreCashBalance } from '../types/unitsCash.types';
 import { StoreDailyExpensesModal } from '../components/StoreDailyExpensesModal';
 import { formatCurrency } from '../../../utils/masks';
 
@@ -32,35 +25,10 @@ export const StoresCashPage: React.FC<StoresCashPageProps> = ({
   currentUser,
   showToast
 }) => {
-  const [selectedMonth, setSelectedMonth] = useState(() => {
-    try {
-      return sessionStorage.getItem('mega12_stores_cash_month') || new Date().toLocaleDateString('en-CA').slice(0, 7);
-    } catch {
-      return new Date().toLocaleDateString('en-CA').slice(0, 7);
-    }
-  });
   const [searchTerm, setSearchTerm] = useState('');
-  const [inspectingStore, setInspectingStore] = useState<StoreCashBalance | null>(null);
+  const [inspectingStoreId, setInspectingStoreId] = useState<string | null>(null);
 
-  React.useEffect(() => {
-    try {
-      sessionStorage.setItem('mega12_stores_cash_month', selectedMonth);
-    } catch {}
-  }, [selectedMonth]);
-
-  const handlePrevMonth = () => {
-    const [y, m] = selectedMonth.split('-').map(Number);
-    const d = new Date(y, m - 2, 1);
-    setSelectedMonth(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`);
-  };
-
-  const handleNextMonth = () => {
-    const [y, m] = selectedMonth.split('-').map(Number);
-    const d = new Date(y, m, 1);
-    setSelectedMonth(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`);
-  };
-
-  const cash = useStoreCashBalances(selectedMonth, currentUser?.id);
+  const cash = useStoreCashBalances(currentUser?.id);
   const storesCash = cash.rows;
   const notify = React.useRef(showToast);
   React.useEffect(() => { notify.current = showToast; }, [showToast]);
@@ -77,23 +45,19 @@ export const StoresCashPage: React.FC<StoresCashPageProps> = ({
     );
   });
 
-  const sorting = useTableSort(filteredStores, (store, key) => ({ lojaNome: store.lojaNome, fundoDeCaixa: store.fundoDeCaixa, totalEntradasDinheiro: store.totalEntradasDinheiro, totalDespesas: store.totalDespesas, totalSangrias: store.totalSangrias, saldoAtualEmCaixa: store.saldoAtualEmCaixa } as Record<string, string | number>)[key]);
+  const sorting = useTableSort(filteredStores, (store, key) => ({ lojaNome: store.lojaNome, totalEntradasDinheiro: store.totalEntradasDinheiro, totalDespesas: store.totalDespesas, totalSangrias: store.totalSangrias, saldoAtualEmCaixa: store.saldoAtualEmCaixa } as Record<string, string | number>)[key]);
 
   // Totais Consolidados da Rede
-  const totalFundoRede = storesCash.reduce((acc, s) => acc + s.fundoDeCaixa, 0);
+  const totalReferenciaRede = storesCash.reduce((acc, s) => acc + s.saldoReferencia, 0);
   const totalEntradasRede = storesCash.reduce((acc, s) => acc + s.totalEntradasDinheiro, 0);
   const totalDespesasRede = storesCash.reduce((acc, s) => acc + s.totalDespesas, 0);
   const totalSangriasRede = storesCash.reduce((acc, s) => acc + s.totalSangrias, 0);
   const totalMontanteEmCaixaRede = storesCash.reduce((acc, s) => acc + s.saldoAtualEmCaixa, 0);
-
-  const handleExportReport = () => {
-    if (showToast) {
-      showToast('Relatório consolidado de caixa e gastos das unidades gerado!', 'success');
-    }
-  };
+  const displayMoney = (amount: number) => cash.asOfDate ? formatCurrency(amount) : cash.loading ? 'Carregando...' : 'Indisponível';
 
   return (
     <div className="max-w-[1700px] mx-auto space-y-6 pb-14 animate-in fade-in duration-200">
+      {cash.error && <p role="alert" className="rounded-2xl bg-rose-50 p-4 text-sm font-semibold text-rose-800">{cash.error} {cash.asOfDate && 'Os valores exibidos são da última consulta bem-sucedida.'}</p>}
       
       {/* 1. CABEÇALHO DA PÁGINA DE CAIXA */}
       <div className="p-6 sm:p-7 rounded-3xl bg-white dark:bg-[#0B132B] border border-slate-200 dark:border-slate-800 shadow-xl shadow-slate-900/5 space-y-4">
@@ -115,48 +79,11 @@ export const StoresCashPage: React.FC<StoresCashPageProps> = ({
                 </span>
               </div>
               <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-medium mt-0.5">
-                Acompanhamento em tempo real do montante de dinheiro retido em caixa (Entradas - Despesas - Sangrias)
+                Saldo atualizado automaticamente com os fechamentos aprovados (Entradas - Despesas - Sangrias)
               </p>
             </div>
           </div>
 
-          {/* Seletor de Período e Exportação */}
-          <div className="flex items-center gap-2.5 self-start md:self-auto flex-wrap">
-            <div className="flex items-center gap-1.5 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-2xl p-1 shadow-2xs">
-              <button
-                type="button"
-                onClick={handlePrevMonth}
-                className="p-1.5 rounded-xl hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition cursor-pointer"
-                title="Mês anterior"
-              >
-                <ChevronLeft className="w-3.5 h-3.5" />
-              </button>
-              
-              <div className="flex items-center gap-2 px-2">
-                <Calendar className="w-4 h-4 text-emerald-500 shrink-0" />
-                <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
-                  {selectedMonth.split('-').reverse().join('/')}
-                </span>
-              </div>
-
-              <button
-                type="button"
-                onClick={handleNextMonth}
-                className="p-1.5 rounded-xl hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition cursor-pointer"
-                title="Próximo mês"
-              >
-                <ChevronRight className="w-3.5 h-3.5" />
-              </button>
-            </div>
-
-            <button
-              onClick={handleExportReport}
-              className="px-4 py-2 rounded-2xl text-xs font-bold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700/60 shadow-2xs flex items-center gap-2 transition cursor-pointer"
-            >
-              <Download className="w-3.5 h-3.5 text-slate-500" />
-              <span className="hidden sm:inline">Exportar Extrato</span>
-            </button>
-          </div>
         </div>
 
         {/* Informações de Apoio & Alertas de Sangria */}
@@ -175,7 +102,7 @@ export const StoresCashPage: React.FC<StoresCashPageProps> = ({
       </div>
 
       {/* 2. CARDS DE KPI CONSOLIDADOS DO CAIXA DA REDE */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         
         {/* Card 1: Montante Acumulado Total em Caixa */}
         <div className="p-5 rounded-3xl bg-white dark:bg-[#0B132B] border border-slate-200 dark:border-slate-800 shadow-sm">
@@ -186,26 +113,26 @@ export const StoresCashPage: React.FC<StoresCashPageProps> = ({
             <Banknote className="w-4 h-4 text-emerald-500" />
           </div>
           <div className="text-xl lg:text-2xl font-black text-slate-900 dark:text-white font-mono">
-            {formatCurrency(totalMontanteEmCaixaRede)}
+            {displayMoney(totalMontanteEmCaixaRede)}
           </div>
           <p className="text-[11px] text-slate-400 mt-1">
-            Dinheiro físico disponível nas 20 lojas
+            Dinheiro físico disponível nas {storesCash.length} lojas
           </p>
         </div>
 
-        {/* Card 2: Entradas em Dinheiro no Mês */}
+        {/* Card 2: Entradas em dinheiro após os saldos de referência */}
         <div className="p-5 rounded-3xl bg-white dark:bg-[#0B132B] border border-slate-200 dark:border-slate-800 shadow-sm">
           <div className="flex items-center justify-between mb-2">
             <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              Total Entradas Dinheiro
+              Entradas após referência
             </span>
             <TrendingUp className="w-4 h-4 text-emerald-500" />
           </div>
           <div className="text-xl lg:text-2xl font-black text-slate-900 dark:text-white font-mono">
-            {formatCurrency(totalEntradasRede)}
+            {displayMoney(totalEntradasRede)}
           </div>
           <p className="text-[11px] text-slate-400 mt-1">
-            Vendas em espécie no mês
+            Vendas em espécie aprovadas após o saldo de referência
           </p>
         </div>
 
@@ -218,10 +145,10 @@ export const StoresCashPage: React.FC<StoresCashPageProps> = ({
             <TrendingDown className="w-4 h-4 text-rose-500" />
           </div>
           <div className="text-xl lg:text-2xl font-black text-rose-600 dark:text-rose-400 font-mono">
-            - {formatCurrency(totalDespesasRede)}
+            - {displayMoney(totalDespesasRede)}
           </div>
           <p className="text-[11px] text-slate-400 mt-1">
-            Gastos operacionais das lojas
+            Gastos aprovados após o saldo de referência
           </p>
         </div>
 
@@ -234,28 +161,13 @@ export const StoresCashPage: React.FC<StoresCashPageProps> = ({
             <ShieldAlert className="w-4 h-4 text-amber-500" />
           </div>
           <div className="text-xl lg:text-2xl font-black text-amber-600 dark:text-amber-400 font-mono">
-            - {formatCurrency(totalSangriasRede)}
+            - {displayMoney(totalSangriasRede)}
           </div>
           <p className="text-[11px] text-slate-400 mt-1">
-            Depósitos, vales e pagamentos
+            Saídas aprovadas após o saldo de referência
           </p>
         </div>
 
-        {/* Card 5: Fundo de Caixa Fixo (Troco) */}
-        <div className="p-5 rounded-3xl bg-white dark:bg-[#0B132B] border border-slate-200 dark:border-slate-800 shadow-sm">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              Fundo Fixo (Troco)
-            </span>
-            <DollarSign className="w-4 h-4 text-blue-500" />
-          </div>
-          <div className="text-xl lg:text-2xl font-black text-slate-700 dark:text-slate-300 font-mono">
-            {formatCurrency(totalFundoRede)}
-          </div>
-          <p className="text-[11px] text-slate-400 mt-1">
-            Troco permanente distribuído
-          </p>
-        </div>
       </div>
 
       {/* 3. BARRA DE BUSCA E FILTROS */}
@@ -315,29 +227,29 @@ export const StoresCashPage: React.FC<StoresCashPageProps> = ({
 
                     {/* Entradas em Dinheiro */}
                     <td className="py-3.5 px-3 text-right font-mono font-bold text-emerald-600 dark:text-emerald-400">
-                      + {formatCurrency(store.totalEntradasDinheiro)}
+                      + {displayMoney(store.totalEntradasDinheiro)}
                     </td>
 
                     {/* Despesas Pagas */}
                     <td className="py-3.5 px-3 text-right font-mono font-bold text-rose-600 dark:text-rose-400">
-                      - {formatCurrency(store.totalDespesas)}
+                      - {displayMoney(store.totalDespesas)}
                     </td>
 
                     {/* Sangrias */}
                     <td className="py-3.5 px-3 text-right font-mono font-medium text-amber-600 dark:text-amber-400">
-                      - {formatCurrency(store.totalSangrias)}
+                      - {displayMoney(store.totalSangrias)}
                     </td>
 
                     {/* Montante Acumulado em Caixa */}
                     <td className="py-3.5 px-3 text-right font-mono font-bold text-emerald-600 dark:text-emerald-400">
-                      {formatCurrency(store.saldoAtualEmCaixa)}
+                      {displayMoney(store.saldoAtualEmCaixa)}
                     </td>
 
                     {/* Ações: Ver Gastos por Dia */}
                     <td className="py-3.5 px-4 text-center">
                       <button
                         type="button"
-                        onClick={() => setInspectingStore(store)}
+                        onClick={() => setInspectingStoreId(store.lojaId)}
                         className="px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-50 dark:bg-indigo-950/50 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800/60 transition cursor-pointer flex items-center gap-1.5 mx-auto active:scale-95 shadow-2xs"
                         title="Ver lista de todos os gastos e despesas separados por dia"
                       >
@@ -354,25 +266,22 @@ export const StoresCashPage: React.FC<StoresCashPageProps> = ({
             <tfoot>
               <tr className="bg-slate-100/90 dark:bg-slate-900 border-t-2 border-slate-200 dark:border-slate-800 font-black text-xs text-slate-900 dark:text-white">
                 <td className="py-4 px-4 uppercase tracking-wider">
-                  Total Consolidado da Rede ({filteredStores.length} Lojas)
+                  Total Consolidado da Rede ({storesCash.length} Lojas)
                 </td>
                 <td className="py-4 px-3 text-right font-mono text-slate-600 dark:text-slate-400">
-                  {formatCurrency(totalFundoRede)}
-                </td>
-                <td className="py-4 px-3 text-right font-mono text-emerald-600 dark:text-emerald-400">
-                  + {formatCurrency(totalEntradasRede)}
+                  + {displayMoney(totalEntradasRede)}
                 </td>
                 <td className="py-4 px-3 text-right font-mono text-rose-600 dark:text-rose-400">
-                  - {formatCurrency(totalDespesasRede)}
+                  - {displayMoney(totalDespesasRede)}
                 </td>
                 <td className="py-4 px-3 text-right font-mono text-amber-600 dark:text-amber-400">
-                  - {formatCurrency(totalSangriasRede)}
+                  - {displayMoney(totalSangriasRede)}
                 </td>
                 <td className="py-4 px-3 text-right font-mono text-emerald-600 dark:text-emerald-400">
-                  {formatCurrency(totalMontanteEmCaixaRede)}
+                  {displayMoney(totalMontanteEmCaixaRede)}
                 </td>
                 <td className="py-4 px-4 text-right text-slate-400 text-[11px] font-normal">
-                  Soma de numerário físico apurado
+                  Base: {displayMoney(totalReferenciaRede)}
                 </td>
               </tr>
             </tfoot>
@@ -382,9 +291,9 @@ export const StoresCashPage: React.FC<StoresCashPageProps> = ({
 
       {/* 5. MODAL BOX DE GASTOS SEPARADOS POR DIA */}
       <StoreDailyExpensesModal
-        isOpen={Boolean(inspectingStore)}
-        onClose={() => setInspectingStore(null)}
-        store={inspectingStore}
+        isOpen={Boolean(inspectingStoreId)}
+        onClose={() => setInspectingStoreId(null)}
+        store={storesCash.find(store => store.lojaId === inspectingStoreId) || null}
       />
 
     </div>

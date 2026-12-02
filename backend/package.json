@@ -12,7 +12,8 @@
     "test:store-deposits": "node scripts/checkStoreDeposits.js",
     "migrate-images": "node scripts/migrateProductImagesToDisk.js",
     "test:holidays": "node scripts/checkHolidays.js",
-    "test:calendar-memos": "node scripts/checkCalendarMemos.js"
+    "test:calendar-memos": "node scripts/checkCalendarMemos.js",
+    "test:franchise-ui": "npm --prefix ../web run build && node tests/test_franchise_browser.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

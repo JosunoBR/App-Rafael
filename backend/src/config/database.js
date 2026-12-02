@@ -96,6 +96,224 @@ async function getDatabase() {
     CREATE INDEX IF NOT EXISTS idx_franchise_announcements_created ON franchise_announcements(createdAt DESC);
     CREATE INDEX IF NOT EXISTS idx_franchise_announcements_status ON franchise_announcements(status,createdAt DESC);
     CREATE INDEX IF NOT EXISTS idx_franchise_announcement_targets_store ON franchise_announcement_targets(storeId,announcementId);
+    CREATE TABLE IF NOT EXISTS franchise_announcement_reads (
+      announcementId TEXT NOT NULL REFERENCES franchise_announcements(id) ON DELETE CASCADE,
+      userId TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      storeId TEXT NOT NULL REFERENCES stores(id) ON DELETE RESTRICT,
+      readAt TEXT NOT NULL,
+      PRIMARY KEY (announcementId,userId)
+    );
+    CREATE INDEX IF NOT EXISTS idx_franchise_announcement_reads_store ON franchise_announcement_reads(storeId,announcementId);
+    CREATE TABLE IF NOT EXISTS franchise_checklist_templates (
+      id TEXT PRIMARY KEY,
+      title TEXT NOT NULL,
+      category TEXT NOT NULL,
+      description TEXT NOT NULL DEFAULT '',
+      questionsJson TEXT NOT NULL,
+      createdBy TEXT NOT NULL,
+      createdAt TEXT NOT NULL,
+      active INTEGER NOT NULL DEFAULT 1
+    );
+    CREATE TABLE IF NOT EXISTS franchise_checklist_runs (
+      id TEXT PRIMARY KEY,
+      templateId TEXT NOT NULL REFERENCES franchise_checklist_templates(id),
+      storeId TEXT NOT NULL REFERENCES stores(id),
+      scheduledAt TEXT NOT NULL,
+      status TEXT NOT NULL CHECK(status IN ('scheduled','in_progress','validation','completed')),
+      answersJson TEXT,
+      assignedBy TEXT NOT NULL,
+      submittedBy TEXT,
+      submittedAt TEXT,
+      validatedBy TEXT,
+      validatedAt TEXT,
+      createdAt TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_franchise_checklist_runs_store ON franchise_checklist_runs(storeId,scheduledAt);
+    CREATE TABLE IF NOT EXISTS franchise_supply_products (
+      id TEXT PRIMARY KEY,
+      code TEXT NOT NULL UNIQUE,
+      name TEXT NOT NULL,
+      category TEXT NOT NULL,
+      unit TEXT NOT NULL,
+      priceCents INTEGER NOT NULL CHECK(priceCents >= 0),
+      active INTEGER NOT NULL DEFAULT 1,
+      createdAt TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS franchise_supply_orders (
+      id TEXT PRIMARY KEY,
+      storeId TEXT NOT NULL REFERENCES stores(id),
+      itemsJson TEXT NOT NULL,
+      totalCents INTEGER NOT NULL CHECK(totalCents >= 0),
+      status TEXT NOT NULL CHECK(status IN ('requested','approved','fulfilled','received','rejected')),
+      requestedBy TEXT NOT NULL,
+      createdAt TEXT NOT NULL,
+      updatedAt TEXT NOT NULL,
+      reviewedBy TEXT,
+      receivedBy TEXT
+    );
+    CREATE INDEX IF NOT EXISTS idx_franchise_supply_orders_store ON franchise_supply_orders(storeId,createdAt);
+    CREATE TABLE IF NOT EXISTS franchise_agenda_events (
+      id TEXT PRIMARY KEY,
+      title TEXT NOT NULL,
+      storeId TEXT REFERENCES stores(id),
+      startsAt TEXT NOT NULL,
+      endsAt TEXT NOT NULL,
+      participants TEXT NOT NULL DEFAULT '',
+      agenda TEXT NOT NULL DEFAULT '',
+      minutes TEXT NOT NULL DEFAULT '',
+      status TEXT NOT NULL CHECK(status IN ('scheduled','completed','cancelled')),
+      createdBy TEXT NOT NULL,
+      updatedBy TEXT NOT NULL,
+      createdAt TEXT NOT NULL,
+      updatedAt TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_franchise_agenda_events_store ON franchise_agenda_events(storeId,startsAt);
+    CREATE TABLE IF NOT EXISTS franchise_projects (
+      id TEXT PRIMARY KEY,
+      name TEXT NOT NULL,
+      storeId TEXT NOT NULL REFERENCES stores(id),
+      description TEXT NOT NULL DEFAULT '',
+      status TEXT NOT NULL CHECK(status IN ('active','completed')),
+      createdBy TEXT NOT NULL,
+      createdAt TEXT NOT NULL,
+      completedAt TEXT
+    );
+    CREATE TABLE IF NOT EXISTS franchise_project_tasks (
+      id TEXT PRIMARY KEY,
+      projectId TEXT NOT NULL REFERENCES franchise_projects(id),
+      title TEXT NOT NULL,
+      dueDate TEXT,
+      status TEXT NOT NULL CHECK(status IN ('open','submitted','approved')),
+      assignedTo TEXT,
+      completionNote TEXT NOT NULL DEFAULT '',
+      submittedBy TEXT,
+      submittedAt TEXT,
+      approvedBy TEXT,
+      approvedAt TEXT,
+      createdAt TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_franchise_project_tasks_project ON franchise_project_tasks(projectId,status);
+    CREATE TABLE IF NOT EXISTS franchise_evidence (
+      id TEXT PRIMARY KEY,
+      parentType TEXT NOT NULL CHECK(parentType IN ('checklist','project_task')),
+      parentId TEXT NOT NULL,
+      storeId TEXT NOT NULL REFERENCES stores(id),
+      name TEXT NOT NULL,
+      mimeType TEXT NOT NULL,
+      sizeBytes INTEGER NOT NULL,
+      iv TEXT NOT NULL,
+      authTag TEXT NOT NULL,
+      uploadedBy TEXT NOT NULL,
+      uploadedAt TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_franchise_evidence_parent ON franchise_evidence(parentType,parentId);
+    CREATE TABLE IF NOT EXISTS franchise_courses (
+      id TEXT PRIMARY KEY,
+      title TEXT NOT NULL,
+      description TEXT NOT NULL DEFAULT '',
+      availableAt TEXT NOT NULL,
+      durationMinutes INTEGER NOT NULL DEFAULT 0,
+      storeIdsJson TEXT NOT NULL,
+      lessonsJson TEXT NOT NULL,
+      active INTEGER NOT NULL DEFAULT 1,
+      createdBy TEXT NOT NULL,
+      createdAt TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS franchise_lesson_progress (
+      courseId TEXT NOT NULL REFERENCES franchise_courses(id),
+      lessonId TEXT NOT NULL,
+      userId TEXT NOT NULL REFERENCES users(id),
+      storeId TEXT NOT NULL REFERENCES stores(id),
+      completedAt TEXT NOT NULL,
+      PRIMARY KEY (courseId,lessonId,userId)
+    );
+    CREATE INDEX IF NOT EXISTS idx_franchise_lesson_progress_store ON franchise_lesson_progress(storeId,courseId);
+    CREATE TABLE IF NOT EXISTS franchise_survey_responses (
+      survey TEXT NOT NULL CHECK(survey IN ('nes','nps')),
+      period TEXT NOT NULL,
+      storeId TEXT NOT NULL REFERENCES stores(id),
+      respondentDigest TEXT NOT NULL,
+      answer TEXT NOT NULL,
+      submittedAt TEXT NOT NULL,
+      PRIMARY KEY (survey,period,respondentDigest)
+    );
+    CREATE INDEX IF NOT EXISTS idx_franchise_survey_period ON franchise_survey_responses(survey,period,storeId);
+    CREATE TABLE IF NOT EXISTS franchise_journeys (
+      id TEXT PRIMARY KEY,
+      title TEXT NOT NULL,
+      storeId TEXT NOT NULL REFERENCES stores(id),
+      responsibleId TEXT,
+      tagsJson TEXT NOT NULL DEFAULT '[]',
+      status TEXT NOT NULL CHECK(status IN ('active','completed')),
+      createdBy TEXT NOT NULL,
+      createdAt TEXT NOT NULL,
+      completedAt TEXT
+    );
+    CREATE TABLE IF NOT EXISTS franchise_journey_activities (
+      id TEXT PRIMARY KEY,
+      journeyId TEXT NOT NULL REFERENCES franchise_journeys(id),
+      title TEXT NOT NULL,
+      dueDate TEXT,
+      status TEXT NOT NULL CHECK(status IN ('open','done')),
+      note TEXT NOT NULL DEFAULT '',
+      completedBy TEXT,
+      completedAt TEXT,
+      createdAt TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_franchise_journey_activities ON franchise_journey_activities(journeyId,status);
+    CREATE TABLE IF NOT EXISTS franchise_journey_audit (
+      id TEXT PRIMARY KEY,
+      journeyId TEXT NOT NULL REFERENCES franchise_journeys(id),
+      activityId TEXT,
+      action TEXT NOT NULL CHECK(action IN ('created','activity_done','completed')),
+      actorId TEXT NOT NULL,
+      occurredAt TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS franchise_terms (
+      id TEXT PRIMARY KEY,
+      code TEXT NOT NULL,
+      version INTEGER NOT NULL CHECK(version > 0),
+      title TEXT NOT NULL,
+      body TEXT NOT NULL,
+      purpose TEXT NOT NULL DEFAULT '',
+      kind TEXT NOT NULL CHECK(kind IN ('acknowledgment','consent')),
+      storeIdsJson TEXT NOT NULL,
+      status TEXT NOT NULL CHECK(status IN ('active','superseded')),
+      createdBy TEXT NOT NULL,
+      createdAt TEXT NOT NULL,
+      UNIQUE(code,version)
+    );
+    CREATE TABLE IF NOT EXISTS franchise_term_receipts (
+      termId TEXT NOT NULL REFERENCES franchise_terms(id),
+      userId TEXT NOT NULL REFERENCES users(id),
+      storeId TEXT REFERENCES stores(id),
+      acceptedAt TEXT NOT NULL,
+      revokedAt TEXT,
+      PRIMARY KEY(termId,userId)
+    );
+    CREATE TABLE IF NOT EXISTS franchise_term_audit (
+      id TEXT PRIMARY KEY,
+      termId TEXT NOT NULL REFERENCES franchise_terms(id),
+      actorId TEXT NOT NULL,
+      action TEXT NOT NULL CHECK(action IN ('published','acknowledged','consented','revoked')),
+      occurredAt TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_franchise_term_audit_term ON franchise_term_audit(termId,occurredAt);
+    CREATE TABLE IF NOT EXISTS franchise_document_files (
+      id TEXT PRIMARY KEY,
+      storeId TEXT NOT NULL REFERENCES stores(id),
+      personId TEXT REFERENCES users(id),
+      encryptedName TEXT NOT NULL,
+      nameIv TEXT NOT NULL,
+      nameTag TEXT NOT NULL,
+      fileIv TEXT NOT NULL,
+      fileTag TEXT NOT NULL,
+      mimeType TEXT NOT NULL,
+      sizeBytes INTEGER NOT NULL,
+      uploadedBy TEXT NOT NULL,
+      uploadedAt TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_franchise_document_files_store ON franchise_document_files(storeId,personId,uploadedAt);
     CREATE TABLE IF NOT EXISTS franchise_announcement_audit (
       id TEXT PRIMARY KEY,
       announcementId TEXT NOT NULL REFERENCES franchise_announcements(id),

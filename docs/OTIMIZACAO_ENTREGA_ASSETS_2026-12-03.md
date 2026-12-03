@@ -245,3 +245,23 @@ nginx -t && systemctl reload nginx
 `
 
 O rollback de código não exige rollback de Nginx: o diretório acumulado serve qualquer hash que o HTML antigo referencie.
+
+### 8.5 Validação executada em produção
+
+Bateria feita com o navegador real, sessão de Diretoria, sem nenhum erro de console:
+
+| Grupo | Destinos exercitados | Resultado |
+|---|---|---|
+| Login (sem sessão) | / | página renderiza, apenas 6 assets baixados (nenhum chunk de tela) |
+| Menu principal | Pedido, Distribuição, Depósito, Histórico de Pedidos, Financeiro, Histórico Separações, Fornecedores, Catálogo, Gestão de Usuários, Configurações, Início | todos carregam com título e conteúdo corretos |
+| Submenu Unidades | Conferência, Calendário, Caixa, Metas, Bi, Histórico | todos carregam |
+| Submenu Dashboard & BI | BI Financeiro, BI Produtos & Lojas | carregam e alternam |
+| Submenu Franquias | Compras de Insumos, Comunicados, Checklists, Agenda, Universidade Corporativa, Implantação de Unidades, Analytics, Jornada, NES, NPS, Termos LGPD | todos carregam |
+
+Além disso, os **55 chunks** de tela/modal foram importados diretamente em produção (import('/assets/...')) e todos avaliaram sem exceção, exportando o nome esperado — o que descarta erro de caminho, import circular ou nome de export divergente.
+
+Carga medida na sessão autenticada (Home, com os modais de contexto já montados): **184.749 B gzip**, contra 1.630.838 B do bundle único anterior (−88,7%).
+
+### 8.6 Ponto de atenção conhecido
+
+FiscalPanelModal, SeparationMatrixModal, SupplierModal, DeleteOrderConfirmModal e OrderTrashModal são renderizados incondicionalmente pelo App (controlados por isOpen). Por serem lazy, seus chunks (~21 kB gzip somados) baixam logo após o login. Mantido assim de propósito: mudar para montagem condicional alteraria o ciclo de vida desses modais. Se um dia for necessário, o ganho máximo é de 21 kB.

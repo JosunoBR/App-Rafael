@@ -14,6 +14,7 @@ const separationPresetRoutes = require('./separationPreset.routes');
 const fiscalPresetRoutes = require('./fiscalPreset.routes');
 const paymentConditionRoutes = require('./paymentCondition.routes');
 const financialRoutes = require('./financial.routes');
+const adminRoutes = require('./admin.routes');
 
 const router = Router();
 
@@ -60,5 +61,6 @@ router.use('/store-closings', require('./storeClosings.routes'));
 router.use('/units-bi', require('./unitsBi.routes'));
 router.use('/audit', auditRoutes);
 router.use('/export', exportRoutes);
+router.use('/admin', adminRoutes);
 
 module.exports = router;

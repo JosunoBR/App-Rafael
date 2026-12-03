@@ -69,11 +69,20 @@ chmod -R a+rX /var/www/mega12-served
 
 passo "6/7 Reiniciando aplicacao"
 pm2 restart "$PM2_APP" --update-env >/dev/null
-sleep 2
 pm2 describe "$PM2_APP" | grep -E 'status|restarts' | sed 's/^/    /'
 
+# O backend abre o SQLite, faz backup preventivo e so entao sobe a porta.
+# Em producao isso leva ~9 s, entao esperamos a porta responder em vez de
+# dormir um tempo fixo (era a causa de falsos negativos no health check).
+SAUDE="000"
+for tentativa in $(seq 1 30); do
+  SAUDE=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:$PORTA/api/health" || true)
+  [ "$SAUDE" = "200" ] && break
+  sleep 1
+done
+echo "    porta $PORTA respondeu em ${tentativa}s (status $SAUDE)"
+
 passo "7/7 Verificacao de saude"
-SAUDE=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:$PORTA/api/health" || true)
 RAIZ=$(curl -s -o /dev/null -w '%{http_code}' "https://grupomega.cloud/" || true)
 JS=$(basename "$(ls "$APP_DIR"/web/dist/assets/index-*.js | head -1)")
 ASSET=$(curl -s -o /dev/null -H 'Accept-Encoding: gzip' -w '%{http_code}' "https://grupomega.cloud/assets/$JS" || true)

@@ -25,6 +25,7 @@ export const PARCELAS_OPTIONS = [
 ];
 
 export const PRAZO_OPTIONS = [
+  { value: '5', label: 'A cada 5 dias (5/10/15...)' },
   { value: '7', label: 'A cada 7 dias (7/14/21...)' },
   { value: '10', label: 'A cada 10 dias (10/20/30...)' },
   { value: '15', label: 'A cada 15 dias (15/30/45...)' },
@@ -43,6 +44,7 @@ export const DEPOSITO_PRAZO_OPTIONS = [
   { value: '15', label: 'A cada 15 dias (15/30/45...)' },
   { value: '10', label: 'A cada 10 dias (10/20/30...)' },
   { value: '7', label: 'A cada 7 dias (7/14/21...)' },
+  { value: '5', label: 'A cada 5 dias (5/10/15...)' },
   { value: 'vista', label: 'À Vista no Pedido (TED / PIX)' },
 ];
 
@@ -141,7 +143,7 @@ export function findMatchingPresetForParcelas(newParc: number, currentPrazo?: st
     const interval = parseInt(prazoStr, 10);
     if (!isNaN(interval) && interval > 0) {
       step = interval;
-      if (interval === 7) start = 7;
+      if (interval === 5 || interval === 7) start = interval;
       else if (interval === 21) start = 21;
       else if (interval === 28) start = 28;
       else start = 30;

@@ -925,7 +925,7 @@ export const OrderHeaderForm: React.FC<OrderHeaderFormProps> = ({
         newDates[String(d)] = addDaysToDate(baseDate, matchedDepPreset.daysOffsets[d - 1]);
       } else {
         const interval = Number(depPrazo) || 30;
-        newDates[String(d)] = addDaysToDate(baseDate, 10 + (d - 1) * interval);
+        newDates[String(d)] = addDaysToDate(baseDate, (depPrazo === '5' ? 5 : 10) + (d - 1) * interval);
       }
     }
 
@@ -938,14 +938,14 @@ export const OrderHeaderForm: React.FC<OrderHeaderFormProps> = ({
       } else {
         const interval = Number(salPrazo) || 30;
         if (depParc === 1 && depPrazo === 'vista') {
-          newDates[String(numParcela)] = addDaysToDate(baseDate, 10 + (b - 1) * interval);
+          newDates[String(numParcela)] = addDaysToDate(baseDate, (salPrazo === '5' ? 5 : 10) + (b - 1) * interval);
         } else if (depPrazo !== 'vista') {
           const lastDepDueDays = (matchedDepPreset && matchedDepPreset.daysOffsets && matchedDepPreset.daysOffsets.length > 0)
             ? matchedDepPreset.daysOffsets[matchedDepPreset.daysOffsets.length - 1]
-            : (10 + (depParc - 1) * (Number(depPrazo) || 30));
+            : ((depPrazo === '5' ? 5 : 10) + (depParc - 1) * (Number(depPrazo) || 30));
           newDates[String(numParcela)] = addDaysToDate(baseDate, lastDepDueDays + b * interval);
         } else {
-          newDates[String(numParcela)] = addDaysToDate(baseDate, 10 + (b - 1) * interval);
+          newDates[String(numParcela)] = addDaysToDate(baseDate, (salPrazo === '5' ? 5 : 10) + (b - 1) * interval);
         }
       }
     }
@@ -1137,6 +1137,7 @@ export const OrderHeaderForm: React.FC<OrderHeaderFormProps> = ({
       </optgroup>
 
       <optgroup label="📅 Intervalos Regulares Fixos">
+        <option value="5">A cada 5 dias (5/10/15...)</option>
         <option value="30">A cada 30 dias (30/60/90...)</option>
         <option value="28">A cada 28 dias (28/56/84...)</option>
         <option value="21">A cada 21 dias (21/42/63...)</option>
@@ -1155,7 +1156,7 @@ export const OrderHeaderForm: React.FC<OrderHeaderFormProps> = ({
         )}
       </optgroup>
 
-      {!['30', '28', '21', '15', '10', '7', 'vista', 'deposito_e_boleto', 'entrada_com_parcelamento'].includes(selectedVal) &&
+      {!['30', '28', '21', '15', '10', '7', '5', 'vista', 'deposito_e_boleto', 'entrada_com_parcelamento'].includes(selectedVal) &&
        !selectedVal.startsWith('preset:') && selectedVal !== '' && (
         <option value={selectedVal}>
           A cada {selectedVal} dias
@@ -1174,7 +1175,7 @@ export const OrderHeaderForm: React.FC<OrderHeaderFormProps> = ({
       matched = findMatchingPresetForParcelas(depositoParcelas, depositoPrazo);
     }
     if (matched) return `preset:${matched.id}`;
-    if (['30', '28', '21', '15', '10', '7'].includes(depositoPrazo)) return depositoPrazo;
+    if (['30', '28', '21', '15', '10', '7', '5'].includes(depositoPrazo)) return depositoPrazo;
     return depositoPrazo || 'vista';
   };
 
@@ -1198,7 +1199,7 @@ export const OrderHeaderForm: React.FC<OrderHeaderFormProps> = ({
       matched = findMatchingPresetForParcelas(saldoParcelas, saldoPrazo);
     }
     if (matched) return `preset:${matched.id}`;
-    if (['30', '28', '21', '15', '10', '7'].includes(saldoPrazo)) return saldoPrazo;
+    if (['30', '28', '21', '15', '10', '7', '5'].includes(saldoPrazo)) return saldoPrazo;
     return saldoPrazo || '30';
   };
 
@@ -1235,7 +1236,7 @@ export const OrderHeaderForm: React.FC<OrderHeaderFormProps> = ({
     if (matchedByParc) return `preset:${matchedByParc.id}`;
 
     // 4. Intervalos clássicos numéricos
-    if (['30', '28', '21', '15', '10', '7'].includes(currentPrazo)) {
+    if (['30', '28', '21', '15', '10', '7', '5'].includes(currentPrazo)) {
       return currentPrazo;
     }
 
@@ -1453,7 +1454,7 @@ export const OrderHeaderForm: React.FC<OrderHeaderFormProps> = ({
             defaultDate = addDaysToDate(baseDate, matchedPreset.daysOffsets[idx]);
           } else {
             const interval = Number(depositoPrazo) || 30;
-            const dueDays = 10 + (d - 1) * interval;
+            const dueDays = (depositoPrazo === '5' ? 5 : 10) + (d - 1) * interval;
             defaultDate = addDaysToDate(baseDate, dueDays);
           }
           const rawCustom = customDates?.[String(d)];
@@ -1483,15 +1484,15 @@ export const OrderHeaderForm: React.FC<OrderHeaderFormProps> = ({
           } else {
             const interval = Number(saldoPrazo) || 30;
             if (depositoParcelas === 1 && depositoPrazo === 'vista') {
-              defaultDate = addDaysToDate(baseDate, 10 + (b - 1) * interval);
+              defaultDate = addDaysToDate(baseDate, (saldoPrazo === '5' ? 5 : 10) + (b - 1) * interval);
             } else if (depositoPrazo !== 'vista') {
               const matchedDep = QUICK_PAYMENT_PRESETS.find((p) => p.id === depositoPrazo || p.conditionString.toLowerCase() === depositoPrazo.toLowerCase());
               const lastDepDueDays = (matchedDep && matchedDep.daysOffsets && matchedDep.daysOffsets.length > 0)
                 ? matchedDep.daysOffsets[matchedDep.daysOffsets.length - 1]
-                : (10 + (depositoParcelas - 1) * (Number(depositoPrazo) || 30));
+                : ((depositoPrazo === '5' ? 5 : 10) + (depositoParcelas - 1) * (Number(depositoPrazo) || 30));
               defaultDate = addDaysToDate(baseDate, lastDepDueDays + b * interval);
             } else {
-              defaultDate = addDaysToDate(baseDate, 10 + (b - 1) * interval);
+              defaultDate = addDaysToDate(baseDate, (saldoPrazo === '5' ? 5 : 10) + (b - 1) * interval);
             }
           }
           const rawCustom = customDates?.[String(numeroParcela)];

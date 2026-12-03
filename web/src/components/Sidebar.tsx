@@ -106,7 +106,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const canAccessUnitsHistory = canAccessTab(currentUser, 'units_history');
   const canAccessGoals = canAccessTab(currentUser, 'goals');
   const canAccessNearExpiry = canAccessTab(currentUser, 'near_expiry');
-  const canAccessFranchises = canAccessTab(currentUser, FRANCHISE_MODULES[0].id);
+  const canAccessFranchises = userRole !== 'unidade' && canAccessTab(currentUser, FRANCHISE_MODULES[0].id);
 
   const getRoleLabel = (role: UserRole) => {
     switch (role) {

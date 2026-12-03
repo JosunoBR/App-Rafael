@@ -162,6 +162,14 @@ export async function apiFetch(endpoint: string, options: RequestInit = {}): Pro
 
       if (res.status === 401) {
         errorMessage = errorData?.error || errorData?.message || 'Sessão expirada ou não autenticada no servidor. Faça login novamente.';
+        const sentToken = headers['Authorization'];
+        if (sentToken && typeof window !== 'undefined') {
+          const currentToken = getAuthHeaders()['Authorization'];
+          if (currentToken === sentToken) {
+            localStorage.removeItem('mega12_user');
+            window.dispatchEvent(new CustomEvent('auth:session_expired', { detail: { message: errorMessage } }));
+          }
+        }
       } else if (res.status === 403) {
         errorMessage = errorData?.error || errorData?.message || 'Acesso negado: seu usuário não tem permissão para esta operação.';
       }

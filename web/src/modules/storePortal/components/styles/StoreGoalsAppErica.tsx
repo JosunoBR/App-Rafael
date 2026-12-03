@@ -8,7 +8,7 @@ import {
 } from 'lucide-react';
 import { StoreGoalData, DailyCashClosing } from '../../types/storePortal.types';
 import { StoreProgressBarParticles } from '../StoreProgressBarParticles';
-import { LOGO_MEGA12_BASE64 } from '../../../../assets/logoBase64';
+import { BRAND_LOGO_URL } from '../../../../shared/brand';
 
 interface StyleProps {
   goalData: StoreGoalData;
@@ -126,7 +126,7 @@ export const StoreGoalsAppErica: React.FC<StyleProps> = ({
 
         <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl overflow-hidden bg-slate-950 p-1.5 border border-emerald-500/30 shadow-md shrink-0 flex items-center justify-center">
           <img 
-            src={LOGO_MEGA12_BASE64} 
+            src={BRAND_LOGO_URL} 
             alt="Logo Mega 12" 
             className="w-full h-full object-contain rounded-xl"
           />

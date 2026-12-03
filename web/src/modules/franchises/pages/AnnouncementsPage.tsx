@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Archive, CheckCircle2, Megaphone, Plus, Search, X } from 'lucide-react';
-import { LOGO_MEGA12_BASE64 } from '../../../assets/logoBase64';
+import { BRAND_LOGO_URL } from '../../../shared/brand';
 import type { StoreConfig } from '../../../shared/types';
 import { apiFetch, fetchStoresFromDb } from '../../../utils/api';
 
@@ -103,7 +103,7 @@ export function AnnouncementsPage() {
     <section className="mx-auto w-full max-w-7xl space-y-5 p-4 sm:p-6" aria-labelledby="announcement-title">
       <div className="rounded-2xl border border-emerald-500/20 bg-gradient-to-r from-slate-900 via-slate-800 to-emerald-950 p-5 text-white sm:p-7">
         <div className="flex flex-wrap items-center gap-4">
-          <img src={LOGO_MEGA12_BASE64} alt="Logo Mega 12" className="h-12 w-12 rounded-xl border border-white/20 bg-slate-950/50 object-contain p-1" />
+          <img src={BRAND_LOGO_URL} alt="Logo Mega 12" className="h-12 w-12 rounded-xl border border-white/20 bg-slate-950/50 object-contain p-1" />
           <div className="min-w-0 flex-1">
             <p className="text-xs font-semibold uppercase tracking-wider text-emerald-300">Mega 12 · Gestão de Franquias</p>
             <h1 id="announcement-title" className="mt-1 text-2xl font-bold">Comunicados</h1>

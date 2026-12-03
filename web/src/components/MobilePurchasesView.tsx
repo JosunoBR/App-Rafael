@@ -35,7 +35,7 @@ import { calculateItemFiscal } from '../shared/fiscalEngine';
 import { calculateAutomaticSeparation } from '../shared/separationEngine';
 import { calculateOrderTotals, PDV_MINIMO_MEDIAS } from '../shared/orderCalculationEngine';
 import { handleCurrencyInput, formatCurrency } from '../utils/masks';
-import { LOGO_MEGA12_BASE64 } from '../assets/logoBase64';
+import { BRAND_LOGO_URL } from '../shared/brand';
 
 interface MobilePurchasesViewProps {
   order: PurchaseOrder;
@@ -389,7 +389,7 @@ export const MobilePurchasesView: React.FC<MobilePurchasesViewProps> = ({
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-full overflow-hidden border border-emerald-400/40 bg-slate-950 p-0.5 shrink-0 shadow-sm">
-              <img src={LOGO_MEGA12_BASE64} alt="Mega 12" className="w-full h-full object-contain rounded-full" />
+              <img src={BRAND_LOGO_URL} alt="Mega 12" className="w-full h-full object-contain rounded-full" />
             </div>
             <div>
               <span className="text-xs font-black uppercase tracking-wider text-white block leading-tight">

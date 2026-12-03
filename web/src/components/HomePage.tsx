@@ -16,7 +16,7 @@ import {
   CreditCard
 } from 'lucide-react';
 import { PurchaseOrder, User, CentralStockItem } from '../shared/types';
-import { LOGO_MEGA12_BASE64 } from '../assets/logoBase64';
+import { BRAND_LOGO_URL } from '../shared/brand';
 import { ActiveNavTab, canAccessTab, canCreateOrEditOrders, canAuthorizeFinancialRelease, canConfirmReceipt } from '../shared/permissions';
 import { toBrDate } from '../utils/masks';
 import { DeliveryAlertBanner } from './DeliveryAlertBanner';
@@ -304,7 +304,7 @@ export const HomePage: React.FC<HomePageProps> = ({
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-5">
           <div className="flex items-center gap-4">
             <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-slate-950/90 border border-emerald-500/30 p-2 shadow-inner shrink-0 flex items-center justify-center">
-              <img src={LOGO_MEGA12_BASE64} alt="Rede Mega 12" className="w-full h-full object-contain" />
+              <img src={BRAND_LOGO_URL} alt="Rede Mega 12" className="w-full h-full object-contain" />
             </div>
             <div>
               <div className="flex flex-wrap items-center gap-2 mb-1">

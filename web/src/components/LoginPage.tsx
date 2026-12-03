@@ -10,17 +10,18 @@ import {
   CheckCircle2
 } from 'lucide-react';
 import { User } from '../shared/types';
-import { LOGO_MEGA12_BASE64 } from '../assets/logoBase64';
+import { BRAND_LOGO_URL } from '../shared/brand';
 
 interface LoginPageProps {
   onLoginSuccess: (user: User) => void;
+  initialMessage?: string;
 }
 
-export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
+export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess, initialMessage = '' }) => {
   const [email, setEmail] = useState('');
   const [senha, setSenha] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const [errorMsg, setErrorMsg] = useState('');
+  const [errorMsg, setErrorMsg] = useState(initialMessage);
 
   const handleLogin = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
@@ -67,7 +68,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
         <div className="text-center space-y-2">
           <div className="w-24 h-24 mx-auto rounded-full overflow-hidden shadow-2xl shadow-emerald-500/20 mb-3 border-2 border-emerald-500/40 bg-slate-950 p-1 flex items-center justify-center">
             <img 
-              src={LOGO_MEGA12_BASE64} 
+              src={BRAND_LOGO_URL} 
               alt="Rede Mega 12" 
               className="w-full h-full object-contain rounded-full" 
             />

@@ -1,5 +1,5 @@
 import ExcelJS from 'exceljs';
-import { LOGO_MEGA12_BASE64 } from '../assets/logoBase64';
+import { LOGO_EXPORT_BASE64 } from '../assets/logoExport';
 import type { PurchaseOrder, StoreConfig } from '../shared/types';
 import { downloadExcelWorkbook } from './excelExporter';
 import {
@@ -120,7 +120,7 @@ export function buildRomaneioWorkbook(romaneio: ReturnType<typeof prepareRomanei
   sheet.getRow(2).height = 21;
   sheet.getRow(3).height = 16;
   sheet.getRow(4).height = 6;
-  addImage(workbook, sheet, LOGO_MEGA12_BASE64, 1, widths.slice(0, logoEnd), 1, 64, 80);
+  addImage(workbook, sheet, LOGO_EXPORT_BASE64, 1, widths.slice(0, logoEnd), 1, 64, 80);
   band(1, logoEnd + 1, badgeStart - 1, ROMANEIO_TITLE, { size: 16, bold: true });
   band(2, logoEnd + 1, badgeStart - 1, ROMANEIO_SUBTITLE, { color: 'FF059669', bold: true });
   romaneio.badge.forEach((label, index) => band(index + 1, badgeStart, last, label, {

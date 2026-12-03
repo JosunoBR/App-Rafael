@@ -1,7 +1,46 @@
-import { UnitsCalendarPage } from './modules/unitsManagement/pages/UnitsCalendarPage';
-import { FranchiseModulePage } from './components/FranchiseModulePage';
 import { isFranchiseNavTab } from './shared/franchiseModules';
-import React, { useState, useEffect, useMemo, useRef, startTransition } from 'react';
+import {
+  HomePage,
+  OrderPipelineStepper,
+  OrderHeaderForm,
+  OrderFiscalCard,
+  OrderItemsTable,
+  OrderFiscalAdjustmentCard,
+  CentralStockPage,
+  SeparationPage,
+  SeparationHistoryPage,
+  ProductsCatalogPage,
+  SuppliersPage,
+  DashboardView,
+  ProductMovementsBI,
+  FinancialBoletosPage,
+  OrderHistoryPage,
+  FiscalSettingsPage,
+  UsersPage,
+  StorePortalPage,
+  StoreNearExpiryPage,
+  UnitsManagementPage,
+  UnitsCalendarPage,
+  StoresCashPage,
+  StoresBiPage,
+  StoresHistoryPage,
+  GoalsExecutivePage,
+  FranchiseModulePage,
+  FiscalPanelModal,
+  SeparationMatrixModal,
+  SupplierModal,
+  OrderImportModal,
+  ReceiptConfirmationModal,
+  RescheduleDeliveryModal,
+  DeleteOrderConfirmModal,
+  OrderAuditModal,
+  OrderTrashModal,
+  OrderConflictResolutionModal,
+  OrderRollbackModal,
+  CorrectReceiptInvoiceModal,
+} from './routes/lazyDestinations';
+
+import React, { Suspense, useState, useEffect, useMemo, useRef, startTransition } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import confetti from 'canvas-confetti';
 import { ROUTE_PATHS, NAV_TAB_TO_PATH, PATH_TO_NAV_TAB } from './routes/routePaths';
@@ -13,102 +52,8 @@ import {
   Header 
 } from './components/Header';
 import { 
-  HomePage 
-} from './components/HomePage';
-import { 
-  OrderSummaryCards 
-} from './components/OrderSummaryCards';
-import { 
-  OrderHeaderForm 
-} from './components/OrderHeaderForm';
-import { 
-  OrderFiscalCard 
-} from './components/OrderFiscalCard';
-import { 
-  OrderItemsTable 
-} from './components/OrderItemsTable';
-import { 
-  OrderFiscalAdjustmentCard 
-} from './components/OrderFiscalAdjustmentCard';
-import { 
-  FiscalPanelModal 
-} from './components/FiscalPanelModal';
-import { 
-  SeparationMatrixModal 
-} from './components/SeparationMatrixModal';
-import { 
-  DashboardView 
-} from './components/DashboardView';
-import {
-  ProductMovementsBI
-} from './components/ProductMovementsBI';
-import { 
-  SeparationPage 
-} from './components/SeparationPage';
-import { 
-  SeparationHistoryPage 
-} from './components/SeparationHistoryPage';
-import { 
-  ProductsCatalogPage 
-} from './components/ProductsCatalogPage';
-import { 
-  SuppliersPage 
-} from './components/SuppliersPage';
-import { 
-  SupplierModal 
-} from './components/SupplierModal';
-import {
-  OrderImportModal
-} from './modules/excelImporter';
-import {
-  StorePortalPage,
-  StoreNearExpiryPage
-} from './modules/storePortal';
-import {
-  UnitsManagementPage,
-  StoresCashPage,
-  StoresBiPage,
-  StoresHistoryPage
-} from './modules/unitsManagement';
-import {
-  GoalsExecutivePage
-} from './modules/goalsExecutive';
-import { 
-  OrderHistoryPage 
-} from './components/OrderHistoryPage';
-import {
-  ReceiptConfirmationModal
-} from './components/ReceiptConfirmationModal';
-import {
-  RescheduleDeliveryModal
-} from './components/RescheduleDeliveryModal';
-import { 
-  FiscalSettingsPage 
-} from './components/FiscalSettingsPage';
-import { 
-  UsersPage 
-} from './components/UsersPage';
-import { 
   LoginPage 
 } from './components/LoginPage';
-import { 
-  FinancialBoletosPage 
-} from './components/FinancialBoletosPage';
-import { 
-  CentralStockPage 
-} from './components/CentralStockPage';
-import { 
-  OrderPipelineStepper 
-} from './components/OrderPipelineStepper';
-import { 
-  DeleteOrderConfirmModal 
-} from './components/DeleteOrderConfirmModal';
-import { 
-  OrderAuditModal 
-} from './components/OrderAuditModal';
-import { 
-  OrderTrashModal 
-} from './components/OrderTrashModal';
 import { 
   IOSAlertModal, 
   IOSAlertOptions, 
@@ -118,6 +63,8 @@ import {
   IOSNotificationBanner, 
   IOSBannerMessage 
 } from './components/IOSNotificationBanner';
+import { RouteFallback } from './components/RouteFallback';
+import { ChunkErrorBoundary } from './components/ChunkErrorBoundary';
 
 import { PurchaseOrder, OrderItem, RemovedOrderItem, FiscalConfig, StoreConfig, Supplier, User, Product, PaymentInstallment, CentralStockItem, SeparationPreset, FiscalPreset } from './shared/types';
 import { 
@@ -201,9 +148,10 @@ import {
   importOrderPackageToDb,
   rescheduleOrderDeliveryApi
 } from './utils/api';
-import { exportCommercialOrderPDF, exportRomaneioPDF } from './utils/pdfExporter';
-import { exportOrderToExcel } from './utils/excelExporter';
-import { exportRomaneioExcel } from './utils/romaneioExcelExporter';
+// Exportadores (jsPDF, ExcelJS, XLSX) NAO sao importados estaticamente aqui:
+// cada um e carregado sob demanda dentro do seu handler, para que ~600 kB
+// (gzip) de bibliotecas de exportacao nao entrem na carga inicial.
+// Referencia: docs/OTIMIZACAO_ENTREGA_ASSETS_2026-12-03.md
 import { calculateOrderNetTotal, calculateOrderMerchandiseTotal, generateOrderInstallments, rescheduleOrderDelivery } from './utils/installments';
 import { toBrDate } from './utils/masks';
 import { calculateItemFiscal, normalizeRateToDecimal } from './shared/fiscalEngine';
@@ -220,9 +168,6 @@ import {
 import { fetchOrderByIdFromDb } from './utils/api';
 import { useOrderWatcher } from './hooks/useOrderWatcher';
 import { threeWayMergeOrder, OrderMergeResult } from './utils/orderMerge';
-import { OrderConflictResolutionModal } from './components/OrderConflictResolutionModal';
-import { OrderRollbackModal } from './components/OrderRollbackModal';
-import { CorrectReceiptInvoiceModal } from './modules/orders/components/CorrectReceiptInvoiceModal';
 
 export function App() {
   const location = useLocation();
@@ -247,6 +192,7 @@ export function App() {
     // Sem sessão salva ou token expirado: exige login
     return null;
   });
+  const [sessionExpiredMessage, setSessionExpiredMessage] = useState('');
 
   // Navigation State: Sincronizado com a URL (BrowserRouter) ou rota autorizada para o perfil
   const [activeNav, setActiveNav] = useState<ActiveNavTab>(() => {
@@ -754,15 +700,16 @@ export function App() {
   useEffect(() => {
     const handleSessionExpired = (e: Event) => {
       const detail = (e as CustomEvent)?.detail;
-      showToast(detail?.message || 'Sua sessão expirou no servidor. Por favor faça login novamente.', 'error');
+      setSessionExpiredMessage(detail?.message || 'Sua sessão expirou no servidor. Por favor faça login novamente.');
       setCurrentUser(null);
+      navigate(ROUTE_PATHS.LOGIN, { replace: true });
     };
 
     window.addEventListener('auth:session_expired', handleSessionExpired);
     return () => {
       window.removeEventListener('auth:session_expired', handleSessionExpired);
     };
-  }, []);
+  }, [navigate]);
 
   useEffect(() => {
     loadFromSqlite();
@@ -908,6 +855,7 @@ export function App() {
   };
 
   const handleLoginSuccess = async (user: User) => {
+    setSessionExpiredMessage('');
     const cleanUser = {
       ...user,
       nome: (user.nome || '').replace(/\s*\([^)]*\)/g, '').trim()
@@ -3270,14 +3218,20 @@ export function App() {
     }
   };
 
-  const handleExportCommercialPDF = () => {
-    exportCommercialOrderPDF(order);
-    showToast('Pedido Comercial PDF (Proposta para Fornecedor) gerado com sucesso!', 'success');
+  const handleExportCommercialPDF = async () => {
+    try {
+      const { exportCommercialOrderPDF } = await import('./utils/pdfExporter');
+      await exportCommercialOrderPDF(order);
+      showToast('Pedido Comercial PDF (Proposta para Fornecedor) gerado com sucesso!', 'success');
+    } catch (err: any) {
+      showToast(`Erro ao gerar PDF: ${err?.message || err}`, 'error');
+    }
   };
 
-  const handleExportExcel = () => {
+  const handleExportExcel = async () => {
     try {
-      exportOrderToExcel(order, storeConfigs, fiscalConfig);
+      const { exportOrderToExcel } = await import('./utils/excelExporter');
+      await exportOrderToExcel(order, storeConfigs, fiscalConfig);
       showToast('Proposta Comercial em Excel (.xlsx) gerada com sucesso!', 'success');
     } catch (err: any) {
       showToast(`Erro ao exportar Excel: ${err?.message || err}`, 'error');
@@ -3306,8 +3260,13 @@ export function App() {
         'Erro de Gravação'
       );
     }
-    exportRomaneioPDF(order, storeConfigs, visibleColumns);
-    showToast('Romaneio PDF de Separação gerado com sucesso!', 'success');
+    try {
+      const { exportRomaneioPDF } = await import('./utils/pdfExporter');
+      await exportRomaneioPDF(order, storeConfigs, visibleColumns);
+      showToast('Romaneio PDF de Separação gerado com sucesso!', 'success');
+    } catch (err: any) {
+      showToast(`Erro ao gerar o Romaneio PDF: ${err?.message || err}`, 'error');
+    }
   };
 
   const handleExportSeparationExcel = async (visibleColumns?: Record<string, boolean>) => {
@@ -3315,6 +3274,7 @@ export function App() {
     romaneioExportInProgress.current = true;
     setIsExportingRomaneioExcel(true);
     try {
+      const { exportRomaneioExcel } = await import('./utils/romaneioExcelExporter');
       await exportRomaneioExcel(order, storeConfigs, visibleColumns);
       showToast('Romaneio de Separação em Excel gerado com sucesso!', 'success');
     } catch {
@@ -3823,9 +3783,28 @@ export function App() {
     }
   };
 
+  // Recuperação automática de falha de preload de chunk (deploy durante a sessão).
+  // O Vite emite "vite:preloadError" quando um módulo dinâmico não pôde ser baixado.
+  useEffect(() => {
+    const aoFalharPreload = (evento: Event) => {
+      evento.preventDefault();
+      const chave = 'mega12_ultimo_reload_chunk';
+      try {
+        const ultimo = Number(sessionStorage.getItem(chave) || 0);
+        if (Date.now() - ultimo < 60000) return; // evita laço de recarregamento
+        sessionStorage.setItem(chave, String(Date.now()));
+      } catch {
+        // sessionStorage indisponível: segue com o reload
+      }
+      window.location.reload();
+    };
+    window.addEventListener('vite:preloadError', aoFalharPreload);
+    return () => window.removeEventListener('vite:preloadError', aoFalharPreload);
+  }, []);
+
   // Se o usuário não estiver logado, exibe a página de login
   if (!currentUser) {
-    return <LoginPage onLoginSuccess={handleLoginSuccess} />;
+    return <LoginPage onLoginSuccess={handleLoginSuccess} initialMessage={sessionExpiredMessage} />;
   }
 
   return (
@@ -3877,7 +3856,8 @@ export function App() {
         />
 
         <main className="flex-1 w-full max-w-[1760px] mx-auto px-4 sm:px-6 lg:px-8 py-6 transition-all duration-300">
-          <>
+          <ChunkErrorBoundary>
+            <Suspense fallback={<RouteFallback />}>
               {/* PÁGINA 0: HOME / HUB PRINCIPAL */}
               {activeNav === 'home' && canAccessTab(currentUser, 'home') && (
                 <HomePage
@@ -4464,7 +4444,8 @@ export function App() {
               {activeNav === 'units_history' && canAccessTab(currentUser, 'units_history') && (
                 <StoresHistoryPage currentUser={currentUser} showToast={showToast} />
               )}
-            </>
+            </Suspense>
+          </ChunkErrorBoundary>
 
         </main>
 
@@ -4474,6 +4455,8 @@ export function App() {
         </footer>
       </div>
 
+      <ChunkErrorBoundary>
+        <Suspense fallback={null}>
       {/* Modais de Contexto por Linha de Produto */}
       <FiscalPanelModal
         item={selectedFiscalItem}
@@ -4635,6 +4618,9 @@ export function App() {
           }}
         />
       )}
+
+        </Suspense>
+      </ChunkErrorBoundary>
 
       {/* 📱 Sistema de Notificações & Alertas Estilo iPhone (iOS Design System) */}
       <IOSAlertModal

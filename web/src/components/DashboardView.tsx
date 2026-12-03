@@ -26,7 +26,7 @@ import {
   Plus
 } from 'lucide-react';
 import { PurchaseOrder, Supplier } from '../shared/types';
-import { LOGO_MEGA12_BASE64 } from '../assets/logoBase64';
+import { BRAND_LOGO_URL } from '../shared/brand';
 import { 
   DashboardFilter, 
   calculateDashboardMetrics, 
@@ -260,7 +260,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 <h2 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
                   Painel Executivo & Business Intelligence (BI)
                   <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 inline-flex items-center gap-1.5">
-                    <img src={LOGO_MEGA12_BASE64} alt="Mega 12" className="w-3.5 h-3.5 rounded-full object-contain" />
+                    <img src={BRAND_LOGO_URL} alt="Mega 12" className="w-3.5 h-3.5 rounded-full object-contain" />
                     Rede Mega 12
                   </span>
                 </h2>

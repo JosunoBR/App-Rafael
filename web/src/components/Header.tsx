@@ -36,7 +36,7 @@ import {
 import { PurchaseOrder, User, UserRole } from '../shared/types';
 import { ActiveNavTab, canAccessTab, canCreateOrEditOrders, canEditSpecificOrder, canEditClosedOrders } from '../shared/permissions';
 import { calculateOrderNetTotal } from '../utils/installments';
-import { LOGO_MEGA12_BASE64 } from '../assets/logoBase64';
+import { BRAND_LOGO_URL } from '../shared/brand';
 import { FRANCHISE_MODULES, isFranchiseNavTab } from '../shared/franchiseModules';
 
 interface HeaderProps {
@@ -214,7 +214,7 @@ export const Header: React.FC<HeaderProps> = ({
           <div>
             {currentUser.role !== 'unidade' && (
             <div className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-400 dark:text-slate-500 leading-none mb-1">
-              <img src={LOGO_MEGA12_BASE64} alt="Mega 12" className="w-3.5 h-3.5 object-contain rounded-full inline-block" />
+              <img src={BRAND_LOGO_URL} alt="Mega 12" className="w-3.5 h-3.5 object-contain rounded-full inline-block" />
               <span>Rede Mega 12</span>
               <ChevronRight className="w-3 h-3 text-slate-400" />
               <span className="text-slate-600 dark:text-slate-400">{navMeta.group}</span>

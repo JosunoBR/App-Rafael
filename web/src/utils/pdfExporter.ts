@@ -1,7 +1,7 @@
 import { jsPDF } from 'jspdf';
 import { autoTable } from 'jspdf-autotable';
 import { PurchaseOrder, StoreConfig } from '../shared/types';
-import { LOGO_MEGA12_BASE64 } from '../assets/logoBase64';
+import { LOGO_EXPORT_BASE64 } from '../assets/logoExport';
 import { QUICK_PAYMENT_PRESETS, formatPaymentConditionString } from './installments';
 import { calculateOrderTotals, calculateItemIpi } from '../shared/orderCalculationEngine';
 import { toBrDate } from './masks';
@@ -237,9 +237,9 @@ export function exportCommercialOrderPDF(rawOrder: PurchaseOrder) {
     // =========================================================================
     // 1. CABEÇALHO SUPERIOR (Logo Oficial + Título + Badge do Pedido)
     // =========================================================================
-    if (LOGO_MEGA12_BASE64) {
+    if (LOGO_EXPORT_BASE64) {
       try {
-        doc.addImage(LOGO_MEGA12_BASE64, 'PNG', 10, 6, 20, 20);
+        doc.addImage(LOGO_EXPORT_BASE64, 'PNG', 10, 6, 20, 20);
       } catch (err) {
         console.warn('Erro ao inserir logo no PDF comercial local:', err);
       }
@@ -722,9 +722,9 @@ export function exportRomaneioPDF(
     // =========================================================================
     // 1. CABEÇALHO SUPERIOR (Logo Oficial + Título + Badge do Pedido)
     // =========================================================================
-    if (LOGO_MEGA12_BASE64) {
+    if (LOGO_EXPORT_BASE64) {
       try {
-        doc.addImage(LOGO_MEGA12_BASE64, 'PNG', 10, 6, 20, 20);
+        doc.addImage(LOGO_EXPORT_BASE64, 'PNG', 10, 6, 20, 20);
       } catch (err) {
         console.warn('Erro ao inserir logo no PDF do romaneio local:', err);
       }

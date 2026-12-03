@@ -1,19 +1,23 @@
+import { lazy } from 'react';
 import type { User } from '../shared/types';
 import type { ActiveNavTab } from '../shared/permissions';
 import type { FranchiseNavTab } from '../shared/franchiseModules';
-import { AnnouncementsPage } from '../modules/franchises/pages/AnnouncementsPage';
-import { AnnouncementInboxPage } from '../modules/franchises/pages/AnnouncementInboxPage';
-import { ChecklistsPage } from '../modules/franchises/pages/ChecklistsPage';
-import { PurchasesPage } from '../modules/franchises/pages/PurchasesPage';
-import { FranchiseAgendaPage } from '../modules/franchises/pages/FranchiseAgendaPage';
-import { FranchiseProjectsPage } from '../modules/franchises/pages/FranchiseProjectsPage';
-import { FranchiseAnalyticsPage } from '../modules/franchises/pages/FranchiseAnalyticsPage';
-import { FranchiseUniversityPage } from '../modules/franchises/pages/FranchiseUniversityPage';
-import { FranchiseSurveyPage } from '../modules/franchises/pages/FranchiseSurveyPage';
-import { FranchiseJourneysPage } from '../modules/franchises/pages/FranchiseJourneysPage';
-import { FranchiseTermsPage } from '../modules/franchises/pages/FranchiseTermsPage';
-import { FranchiseDirectoryPage } from '../modules/franchises/pages/FranchiseDirectoryPage';
-import { FranchiseUnitsPage } from '../modules/franchises/pages/FranchiseUnitsPage';
+
+// Cada modulo de Franquias e um chunk proprio: lojas costumam ter permissao
+// para 1-3 dos 13 modulos e nao precisam baixar os demais.
+const AnnouncementsPage = lazy(() => import('../modules/franchises/pages/AnnouncementsPage').then(m => ({ default: m.AnnouncementsPage })));
+const AnnouncementInboxPage = lazy(() => import('../modules/franchises/pages/AnnouncementInboxPage').then(m => ({ default: m.AnnouncementInboxPage })));
+const ChecklistsPage = lazy(() => import('../modules/franchises/pages/ChecklistsPage').then(m => ({ default: m.ChecklistsPage })));
+const PurchasesPage = lazy(() => import('../modules/franchises/pages/PurchasesPage').then(m => ({ default: m.PurchasesPage })));
+const FranchiseAgendaPage = lazy(() => import('../modules/franchises/pages/FranchiseAgendaPage').then(m => ({ default: m.FranchiseAgendaPage })));
+const FranchiseProjectsPage = lazy(() => import('../modules/franchises/pages/FranchiseProjectsPage').then(m => ({ default: m.FranchiseProjectsPage })));
+const FranchiseAnalyticsPage = lazy(() => import('../modules/franchises/pages/FranchiseAnalyticsPage').then(m => ({ default: m.FranchiseAnalyticsPage })));
+const FranchiseUniversityPage = lazy(() => import('../modules/franchises/pages/FranchiseUniversityPage').then(m => ({ default: m.FranchiseUniversityPage })));
+const FranchiseSurveyPage = lazy(() => import('../modules/franchises/pages/FranchiseSurveyPage').then(m => ({ default: m.FranchiseSurveyPage })));
+const FranchiseJourneysPage = lazy(() => import('../modules/franchises/pages/FranchiseJourneysPage').then(m => ({ default: m.FranchiseJourneysPage })));
+const FranchiseTermsPage = lazy(() => import('../modules/franchises/pages/FranchiseTermsPage').then(m => ({ default: m.FranchiseTermsPage })));
+const FranchiseDirectoryPage = lazy(() => import('../modules/franchises/pages/FranchiseDirectoryPage').then(m => ({ default: m.FranchiseDirectoryPage })));
+const FranchiseUnitsPage = lazy(() => import('../modules/franchises/pages/FranchiseUnitsPage').then(m => ({ default: m.FranchiseUnitsPage })));
 
 type Props = { tab: FranchiseNavTab; onSelectNav: (tab: ActiveNavTab) => void; currentUser: User };
 

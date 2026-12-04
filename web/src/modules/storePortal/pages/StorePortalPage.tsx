@@ -47,8 +47,9 @@ export const StorePortalPage: React.FC<StorePortalPageProps> = ({ showToast, cur
         pixStone: row.pixStoneCents / 100, pixCnpj: row.pixCnpjCents / 100,
         cartaoDebito: row.debitCents / 100, cartaoCredito: row.creditCents / 100,
         despesas: row.expenses.map((expense: any) => ({ id: expense.id, descricao: expense.description, tipo: expense.movementType ?? 'despesa', valor: expense.amountCents / 100 })),
-        memorando: row.memo, responsavelFechamento: row.submittedByName || '',
-        motivoDevolucao: row.reviewNote, dataHoraEnvio: row.createdAt
+        differenceCents: row.differenceCents, differenceSource: row.differenceSource, differenceReason: row.differenceReason, memorando: row.memo, responsavelFechamento: row.submittedByName || '',
+        motivoDevolucao: row.reviewNote, dataHoraEnvio: row.createdAt,
+        ajustadoPorFinanceiro: Boolean(row.rectificationCount), motivoAjusteFinanceiro: row.lastRectificationReason || undefined
       }])));
     }).catch(() => { if (active) showToast?.('Não foi possível carregar os dados da unidade.', 'error'); });
     return () => { active = false; };
@@ -142,7 +143,7 @@ export const StorePortalPage: React.FC<StorePortalPageProps> = ({ showToast, cur
         meiosPagamento: { dinheiro: newClosing.dinheiro, pixKais: newClosing.pixKais,
           pixStone: newClosing.pixStone, pixCnpj: newClosing.pixCnpj,
           cartaoDebito: newClosing.cartaoDebito, cartaoCredito: newClosing.cartaoCredito },
-        despesas: newClosing.despesas, memorando: newClosing.memorando })
+        differenceSource: newClosing.differenceSource, differenceReason: newClosing.differenceReason, despesas: newClosing.despesas, memorando: newClosing.memorando })
     });
     setClosings(prev => ({ ...prev, [newClosing.data]: newClosing }));
     showToast?.('Fechamento enviado para conferência financeira.', 'success');

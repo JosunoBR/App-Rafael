@@ -64,9 +64,10 @@ export const UnitsManagementPage: React.FC<UnitsManagementPageProps> = ({
       id: row.id, lojaId: row.storeId, lojaNome: row.storeName, lojaCodigo: row.shortName || '',
       data: row.closingDate, status: row.status, vendaTotal: row.salesCents / 100,
       saldoAnteriorEmCaixa: typeof row.cashBalanceBeforeDateCents === 'number' ? row.cashBalanceBeforeDateCents / 100 : undefined,
-      quantidadeVendas: row.salesCount, memorando: row.memo, responsavelFechamento: row.submittedByName || '',
+      quantidadeVendas: row.salesCount, differenceCents: row.differenceCents, differenceSource: row.differenceSource, differenceReason: row.differenceReason, memorando: row.memo, responsavelFechamento: row.submittedByName || '',
       dataHoraEnvio: row.createdAt, motivoDevolucao: row.reviewNote, conferidoPor: row.reviewedBy,
-      conferidoEm: row.reviewedAt,
+      conferidoEm: row.reviewedAt, updatedAt: row.updatedAt,
+      ajustadoPorFinanceiro: Boolean(row.rectificationCount), motivoAjusteFinanceiro: row.lastRectificationReason || undefined,
       meiosPagamento: { dinheiro: row.cashCents / 100, pixKais: row.pixKaisCents / 100,
         pixStone: row.pixStoneCents / 100, pixCnpj: row.pixCnpjCents / 100,
         cartaoDebito: row.debitCents / 100, cartaoCredito: row.creditCents / 100 },
@@ -109,6 +110,25 @@ export const UnitsManagementPage: React.FC<UnitsManagementPageProps> = ({
     void apiFetch(`/store-closings/${encodeURIComponent(closing.id)}/review`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ decision: 'devolvido', note: motivo }) })
       .then(reloadClosings).catch(() => showToast?.('Não foi possível devolver o fechamento.', 'error'));
     return;
+  };
+
+  const handleAdjustClosing = async (storeId: string, date: string, updated: {
+    meiosPagamento: StoreDailyClosingSummary['meiosPagamento'];
+    despesas: StoreDailyClosingSummary['despesas']; motivoAjuste: string;
+  }) => {
+    const closing = closings.find(item => item.lojaId === storeId && item.data === date);
+    if (!closing?.id || closing.status !== 'aprovado') return;
+    try {
+      await apiFetch(`/store-closings/${encodeURIComponent(closing.id)}/rectify`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...updated, updatedAt: closing.updatedAt })
+      });
+      await reloadClosings();
+      showToast?.('Retificação registrada com histórico de auditoria.', 'success');
+    } catch (error) {
+      showToast?.(error instanceof Error ? error.message : 'Não foi possível retificar o fechamento.', 'error');
+      throw error;
+    }
   };
 
   return (
@@ -178,6 +198,7 @@ export const UnitsManagementPage: React.FC<UnitsManagementPageProps> = ({
           closings={displayedClosings}
           onApprove={handleApproveClosing}
           onReturn={handleReturnClosing}
+          onAdjust={handleAdjustClosing}
           selectedDate={selectedDate}
           viewMode={viewMode}
           onGoToday={() => {

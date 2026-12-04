@@ -20,6 +20,9 @@ export interface MarkedHoliday {
 export interface DailyCashClosing {
   data: string; // Formato YYYY-MM-DD
   status: CashClosingStatus;
+  differenceSource?: string;
+  differenceReason?: string;
+  differenceCents?: number;
   vendaTotal: number;
   quantidadeVendas?: number | null;
   dinheiro: number;

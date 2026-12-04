@@ -128,10 +128,14 @@ export const StoreCashRegisterModal: React.FC<StoreCashRegisterModalProps> = ({
   const [cartaoCredito, setCartaoCredito] = useState<number>(0);
   const [despesas, setDespesas] = useState<ExpenseItem[]>([]);
   const [memorando, setMemorando] = useState('');
+  const [source, setSource] = useState('');
+  const [reason, setReason] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
   // Carrega os dados existentes ou limpa para novo lançamento
   useEffect(() => {
+    setSource(initialData?.differenceSource || '');
+    setReason(initialData?.differenceReason || '');
     if (initialData) {
       setResponsavel(initialData.responsavelFechamento || '');
       setVendaTotal(Number(initialData.vendaTotal) || 0);
@@ -222,6 +226,9 @@ export const StoreCashRegisterModal: React.FC<StoreCashRegisterModalProps> = ({
     cartaoDebito +
     cartaoCredito;
 
+  const difference = Math.round(vendaTotal * 100) - [dinheiro,pixKais,pixStone,pixCnpj,cartaoDebito,cartaoCredito]
+    .reduce((sum, value) => sum + Math.round(value * 100), 0);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (submitting) return;
@@ -229,7 +236,8 @@ export const StoreCashRegisterModal: React.FC<StoreCashRegisterModalProps> = ({
     const closingData: DailyCashClosing = {
       data: dateStr,
       status: 'em_conferencia', // Ao enviar pela loja, vai para análise da Bruna
-      vendaTotal: vendaTotal || totalMeios,
+      vendaTotal,
+      differenceCents: difference, differenceSource: difference ? source : undefined, differenceReason: difference ? reason.trim() : undefined,
       quantidadeVendas: quantidadeVendas !== '' ? Number(quantidadeVendas) : null,
       dinheiro: dinheiro || 0,
       pixKais: pixKais || 0,
@@ -425,10 +433,15 @@ export const StoreCashRegisterModal: React.FC<StoreCashRegisterModalProps> = ({
 
           {/* 3. DISCRIMINAÇÃO POR FORMA DE PAGAMENTO */}
           <div className="space-y-2">
-            <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
-              <Calculator className="w-3.5 h-3.5" />
-              <span>Discriminação por Formas de Pagamento</span>
-            </h3>
+            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+              <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                <Calculator className="w-3.5 h-3.5" />
+                <span>Discriminação por Formas de Pagamento</span>
+              </h3>
+              <span role="status" className={`text-xs font-semibold ${difference === 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-amber-800 dark:text-amber-300'}`}>
+                {difference === 0 ? 'Fechamento confere' : `${difference > 0 ? 'Faltam' : 'Sobram'} ${formatCurrency(Math.abs(difference) / 100, true)}`}
+              </span>
+            </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
               <div>
@@ -521,6 +534,21 @@ export const StoreCashRegisterModal: React.FC<StoreCashRegisterModalProps> = ({
                 </div>
               </div>
             </div>
+            {difference !== 0 && (
+              <fieldset aria-label="Divergência do fechamento" disabled={initialData?.status === 'aprovado'} className="grid gap-2 sm:grid-cols-[10rem_minmax(0,1fr)]">
+                <label className="text-xs font-semibold">
+                  Meio da diferença
+                  <select required value={source} onChange={e => setSource(e.target.value)} className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 dark:border-slate-700 dark:bg-slate-800">
+                    <option value="">Selecione</option>
+                  {Object.entries({dinheiro:'Dinheiro',pixKais:'Pix KAIS',pixStone:'Pix Stone',pixCnpj:'Pix CNPJ',cartaoDebito:'Cartão débito',cartaoCredito:'Cartão crédito'}).map(([key,label]) => <option key={key} value={key}>{label}</option>)}
+                  </select>
+                </label>
+                <label className="text-xs font-semibold">
+                  Justificativa
+                  <textarea required rows={1} minLength={5} maxLength={2000} value={reason} onChange={e => setReason(e.target.value)} className="mt-1 block w-full resize-y rounded-lg border border-slate-300 bg-white px-2 py-1.5 dark:border-slate-700 dark:bg-slate-800" />
+                </label>
+              </fieldset>
+            )}
           </div>
 
           {/* 4. DESPESAS / SANGRIAS DINÂMICAS */}

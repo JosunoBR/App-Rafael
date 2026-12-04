@@ -8,7 +8,8 @@ type Store = { id: string; name: string; shortName?: string | null };
 type Expense = { id: string; description: string; amountCents: number; movementType: 'despesa' | 'deposito' | 'vale_funcionario' | 'pagamento' | null };
 type Movement = { id: string; closingDate: string; cashCents: number; submittedByName: string | null; memo: string | null; updatedAt: string; expenses: Expense[] };
 type Position = { storeId: string; referenceDate: string | null; referenceCents: number; balanceCents: number; movements: Movement[] };
-type Overview = { asOfDate: string; stores: Position[] };
+type Discrepancy = { storeId: string; eventDate: string; source: string; amountCents: number; reversedAt: string | null };
+type Overview = { asOfDate: string; stores: Position[]; discrepancies: Discrepancy[] };
 
 const CASH_WITHDRAWAL_TYPES = new Set(['deposito', 'vale_funcionario', 'pagamento']);
 const entriesByUser = new Map<string, Entry>();
@@ -52,10 +53,11 @@ async function refresh(entry: Entry) {
         const totalEntradasDinheiro = movements.reduce((sum, movement) => sum + movement.entradaDinheiro, 0);
         const totalDespesas = movements.reduce((sum, movement) => sum + movement.totalDespesas, 0);
         const totalSangrias = movements.reduce((sum, movement) => sum + movement.sangriaDia, 0);
+        const totalDivergencias = (overview.discrepancies || []).filter(item => item.storeId === store.id && item.source === 'dinheiro' && !item.reversedAt && item.eventDate > (position.referenceDate || '')).reduce((sum,item) => sum + item.amountCents / 100, 0);
         return { lojaId: store.id, lojaCodigo: store.shortName || '', lojaNome: store.name,
           cidade: '', responsavel: '', saldoReferencia: position.referenceCents / 100,
           dataReferencia: position.referenceDate, totalEntradasDinheiro, totalDespesas,
-          totalSangrias, saldoAtualEmCaixa: position.balanceCents / 100,
+          totalSangrias, totalDivergencias, saldoAtualEmCaixa: position.balanceCents / 100,
           ultimaAtualizacao: position.movements[0]?.updatedAt || '', movimentacoes: movements };
       });
       publish(entry, { rows, asOfDate: overview.asOfDate, loading: false, error: '' });

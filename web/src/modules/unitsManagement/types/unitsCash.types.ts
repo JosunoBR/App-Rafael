@@ -43,6 +43,7 @@ export interface StoreCashBalance {
   totalEntradasDinheiro: number; // Aprovado após a referência, até hoje
   totalDespesas: number; // Soma de todos os gastos pagos pelo caixa
   totalSangrias: number; // Retiradas para depósito em conta
+  totalDivergencias: number; // Ajustes ativos em dinheiro após a referência
   saldoAtualEmCaixa: number; // saldoReferencia + totalEntradas - totalDespesas - totalSangrias
   ultimaAtualizacao: string;
   alertaSangria?: boolean; // Alerta se saldo em dinheiro ultrapassar limite seguro (ex: > R$ 3.000)

@@ -111,7 +111,7 @@ interface FinancialDailyClosingQueueProps {
       despesas: ExpenseItem[];
       motivoAjuste: string;
     }
-  ) => void;
+  ) => Promise<void>;
   selectedDate?: string;
   viewMode?: 'day' | 'month';
   onGoToday?: () => void;
@@ -272,7 +272,7 @@ export const FinancialDailyClosingQueue: React.FC<FinancialDailyClosingQueueProp
   };
 
   // Salva o ajuste feito pelo financeiro
-  const handleSaveAdjustment = () => {
+  const handleSaveAdjustment = async () => {
     if (!inspectingClosing || !onAdjust) return;
     if (!editMotivoAjuste.trim()) return;
 
@@ -286,15 +286,15 @@ export const FinancialDailyClosingQueue: React.FC<FinancialDailyClosingQueueProp
 
     const validDespesas = editDespesas.filter(d => d.descricao.trim() !== '' || d.valor > 0);
 
-    onAdjust(inspectingClosing.lojaId, inspectingClosing.data, {
+    try { await onAdjust(inspectingClosing.lojaId, inspectingClosing.data, {
       vendaTotal: totalCalculado,
       meiosPagamento: { ...editMeios },
       despesas: validDespesas,
       motivoAjuste: editMotivoAjuste.trim()
     });
-
-    setIsAdjusting(false);
-    setInspectingClosing(null);
+      setIsAdjusting(false);
+      setInspectingClosing(null);
+    } catch { /* A tela mantém os valores para corrigir e reenviar. */ }
   };
 
   const QUICK_TEMPLATES = [
@@ -512,6 +512,10 @@ export const FinancialDailyClosingQueue: React.FC<FinancialDailyClosingQueueProp
                 )}
 
                 {/* Motivo de devolução exibido se houver */}
+                {!!c.differenceCents && <p className="mt-2 rounded-lg bg-amber-50 p-2 text-amber-900">
+                  <strong>{c.differenceCents > 0 ? 'Falta' : 'Sobra'} de {formatCurrency(Math.abs(c.differenceCents) / 100, true)}</strong>
+                  {' · '}{({dinheiro:'Dinheiro',pixKais:'Pix KAIS',pixStone:'Pix Stone',pixCnpj:'Pix CNPJ',cartaoDebito:'Cartão débito',cartaoCredito:'Cartão crédito'} as Record<string,string>)[c.differenceSource || '']} · {c.differenceReason}
+                </p>}
                 {isDevolvido && c.motivoDevolucao && (
                   <div className="mt-2.5 p-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200/80 dark:border-rose-900/60 text-[11px] text-rose-800 dark:text-rose-300 font-medium">
                     <span className="font-bold block">Ajuste Solicitado à Loja:</span>
@@ -538,7 +542,7 @@ export const FinancialDailyClosingQueue: React.FC<FinancialDailyClosingQueueProp
                 </span>
 
                 <div className="flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
-                  {c.status !== 'pendente' && onAdjust && (
+                  {c.status === 'aprovado' && onAdjust && (
                     <button
                       type="button"
                       onClick={() => handleStartAdjustment(c)}

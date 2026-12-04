@@ -18,6 +18,9 @@ export interface StoreDailyClosingSummary {
   lojaCodigo: string;
   data: string; // YYYY-MM-DD
   status: ClosingStatus;
+  differenceSource?: string;
+  differenceReason?: string;
+  differenceCents?: number;
   vendaTotal: number;
   saldoAnteriorEmCaixa?: number;
   quantidadeVendas?: number | null;
@@ -30,6 +33,7 @@ export interface StoreDailyClosingSummary {
   motivoDevolucao?: string;
   conferidoPor?: string;
   conferidoEm?: string;
+  updatedAt?: string;
   ajustadoPorFinanceiro?: boolean;
   motivoAjusteFinanceiro?: string;
 }

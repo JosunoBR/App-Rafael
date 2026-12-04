@@ -5,8 +5,10 @@ import { nationalHolidays } from '../../../shared/nationalHolidays';
 
 import { MarkedHoliday } from '../types/storePortal.types';
 
+const extraWorkingDates = new Set(['2026-12-13', '2026-12-20']);
+
 export interface StoreDayStatus {
-  isSunday: boolean;
+  isClosedSunday: boolean;
   isHoliday: boolean; // Verdadeiro se houver feriado previsto ou marcado
   isHolidayCandidate: boolean; // Há feriado previsto no calendário (nacional ou municipal)
   candidateHolidayName?: string;
@@ -28,7 +30,7 @@ export function getStoreDayStatus(
   const date = new Date(year, month - 1, day);
 
   // 0 = Domingo
-  const isSunday = date.getDay() === 0;
+  const isClosedSunday = date.getDay() === 0 && !extraWorkingDates.has(dateStr);
 
   const mmdd = `${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
   const nationalHolidayName = nationalHolidays(year)[mmdd];
@@ -41,10 +43,10 @@ export function getStoreDayStatus(
 
   // Domingos, feriados nacionais e fechamentos adicionais marcados não são dias úteis
   const isNationalHoliday = Boolean(nationalHolidayName);
-  const isWorkingDay = !isSunday && !isNationalHoliday && !isHolidayMarked;
+  const isWorkingDay = !isClosedSunday && !isNationalHoliday && !isHolidayMarked;
 
   return {
-    isSunday,
+    isClosedSunday,
     isHoliday: isHolidayCandidate || isHolidayMarked,
     isHolidayCandidate,
     candidateHolidayName,

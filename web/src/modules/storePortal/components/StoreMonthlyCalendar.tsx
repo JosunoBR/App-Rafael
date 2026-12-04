@@ -80,8 +80,8 @@ export const StoreMonthlyCalendar: React.FC<StoreMonthlyCalendarProps> = ({
     const dateStr = `${selectedMonth}-${dayStr}`;
     calendarCells.push(dateStr);
 
-    const { isHolidayMarked, isSunday } = getStoreDayStatus(dateStr, markedHolidays);
-    if (isHolidayMarked && !isSunday) {
+    const { isHolidayMarked, isClosedSunday } = getStoreDayStatus(dateStr, markedHolidays);
+    if (isHolidayMarked && !isClosedSunday) {
       markedHolidayCount++;
     }
   }
@@ -159,11 +159,7 @@ export const StoreMonthlyCalendar: React.FC<StoreMonthlyCalendarProps> = ({
           </div>
           <div>
             <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-white">
-              {activeStyle === 'split'
-                ? 'Trilha de Fechamentos do Mês'
-                : activeStyle === 'erica'
-                  ? 'Lançamento Diário de Vendas'
-                  : 'Calendário de Fechamento de Caixa do Mês'}
+              Calendário
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400">
               {approvedCount} de {totalWorkingDays} dias úteis concluídos • {remainingWorkingDays} dias úteis restantes
@@ -227,7 +223,7 @@ export const StoreMonthlyCalendar: React.FC<StoreMonthlyCalendarProps> = ({
           const status = closing?.status || 'aberto';
           const isFuture = dateStr > todayStr;
           const {
-            isSunday,
+            isClosedSunday,
             isHolidayCandidate,
             candidateHolidayName,
             isHolidayMarked,
@@ -239,9 +235,9 @@ export const StoreMonthlyCalendar: React.FC<StoreMonthlyCalendarProps> = ({
           const cellRadius = activeStyle === 'classic' ? 'rounded-xl' : 'rounded-2xl';
 
           // ===============================================================
-          // 1. CASO DOMINGO: SEMPRE EM CINZA E COM LANÇAMENTO DESABILITADO
+          // 1. DOMINGO SEM EXPEDIENTE: EM CINZA E COM LANÇAMENTO DESABILITADO
           // ===============================================================
-          if (isSunday) {
+          if (isClosedSunday) {
             return (
               <div
                 key={dateStr} data-date={dateStr}

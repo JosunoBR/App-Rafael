@@ -204,7 +204,7 @@ router.put('/:storeId/:date', requirePermission('units:submit', 'unidade'), acti
 router.post('/:id/rectify', correctionAccess, action(async req => withTransaction(async () => {
   const before = await queryOne('SELECT * FROM store_daily_closings WHERE id=?', [req.params.id]);
   if (!before) throw fail('Fechamento não encontrado.', 404);
-  if (before.status !== 'aprovado') throw fail('Apenas fechamentos aprovados podem ser retificados.', 409);
+  if (!['aprovado', 'aguardando'].includes(before.status)) throw fail('Apenas fechamentos aguardando conferência ou aprovados podem ser retificados.', 409);
   const { meiosPagamento, despesas, motivoAjuste, updatedAt } = req.body || {};
   if (typeof updatedAt !== 'string' || updatedAt !== before.updatedAt) throw fail('O fechamento mudou. Atualize a página antes de retificar.', 409);
   if (!correctionReason(motivoAjuste)) throw fail('Informe a justificativa da retificação (mínimo 5 caracteres).');
@@ -271,8 +271,8 @@ router.post('/:id/rectify', correctionAccess, action(async req => withTransactio
     Object.assign(after, { differenceCents: 0, differenceSource: null, differenceReason: null });
     await execute('UPDATE store_daily_closings SET differenceCents=0,differenceSource=NULL,differenceReason=NULL WHERE id=?', [before.id]);
   }
-  await execute(`UPDATE store_daily_closings SET salesCents=?,cashCents=?,pixKaisCents=?,pixStoneCents=?,pixCnpjCents=?,debitCents=?,creditCents=?,updatedAt=? WHERE id=?`,
-    [after.salesCents,...amounts,now,before.id]);
+  await execute(`UPDATE store_daily_closings SET status='aprovado',reviewedBy=COALESCE(reviewedBy,?),reviewedAt=COALESCE(reviewedAt,?),salesCents=?,cashCents=?,pixKaisCents=?,pixStoneCents=?,pixCnpjCents=?,debitCents=?,creditCents=?,updatedAt=? WHERE id=?`,
+    [req.user.id,now,after.salesCents,...amounts,now,before.id]);
   await execute('INSERT INTO store_closing_rectifications(id,closingId,actorId,reason,beforeJson,afterJson,createdAt) VALUES(?,?,?,?,?,?,?)',
     [randomUUID(),before.id,req.user.id,motivoAjuste.trim(),JSON.stringify({ ...before, expenses: previousExpenses }),JSON.stringify(after),now]);
   return { id: before.id, status: 'aprovado', updatedAt: now };

@@ -117,7 +117,7 @@ export const UnitsManagementPage: React.FC<UnitsManagementPageProps> = ({
     despesas: StoreDailyClosingSummary['despesas']; motivoAjuste: string;
   }) => {
     const closing = closings.find(item => item.lojaId === storeId && item.data === date);
-    if (!closing?.id || closing.status !== 'aprovado') return;
+    if (!closing?.id || !['aprovado', 'aguardando'].includes(closing.status)) return;
     try {
       await apiFetch(`/store-closings/${encodeURIComponent(closing.id)}/rectify`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },

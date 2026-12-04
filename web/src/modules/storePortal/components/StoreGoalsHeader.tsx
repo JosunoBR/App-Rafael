@@ -40,12 +40,13 @@ export const StoreGoalsHeader: React.FC<StoreGoalsHeaderProps> = ({
   const returnedDays = Object.values(closings).filter(c => c.status === 'devolvido');
   const urgentReturned = returnedDays.length > 0 ? returnedDays[0] : null;
 
-  const meta = goalData.metaNormal || 1;
-  const superMeta = goalData.superMeta || 1;
+  const meta = goalData.metaNormal || 0;
+  const superMeta = goalData.superMeta || 0;
   const currentSales = goalData.acumuladoVendido || 0;
 
-  const isMetaHit = currentSales >= meta;
-  const isSuperMetaHit = currentSales >= superMeta;
+  const hasGoal = meta > 0;
+  const isMetaHit = hasGoal && currentSales >= meta;
+  const isSuperMetaHit = hasGoal && currentSales >= superMeta;
 
   const displayPercentage = !isMetaHit
     ? Math.min(100, Math.max(0, (currentSales / Math.max(1, meta)) * 100))
@@ -57,12 +58,12 @@ export const StoreGoalsHeader: React.FC<StoreGoalsHeaderProps> = ({
     return val.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
   };
 
-  const metaPosPercent = Math.min(100, (meta / superMeta) * 100);
+  const metaPosPercent = superMeta > 0 ? Math.min(100, (meta / superMeta) * 100) : 0;
   const faltaMeta = Math.max(0, meta - currentSales);
   const faltaSuperMeta = Math.max(0, superMeta - currentSales);
-  const diasRestantes = goalData.diasUteisRestantes || 1;
-  const ritmoMeta = faltaMeta > 0 ? faltaMeta / diasRestantes : 0;
-  const ritmoSuperMeta = faltaSuperMeta > 0 ? faltaSuperMeta / diasRestantes : 0;
+  const diasRestantes = goalData.diasUteisRestantes ?? 0;
+  const ritmoMeta = faltaMeta > 0 && diasRestantes > 0 ? faltaMeta / diasRestantes : 0;
+  const ritmoSuperMeta = faltaSuperMeta > 0 && diasRestantes > 0 ? faltaSuperMeta / diasRestantes : 0;
 
   const formatMonthTitle = (mesAno: string) => {
     try {
@@ -166,20 +167,22 @@ export const StoreGoalsHeader: React.FC<StoreGoalsHeaderProps> = ({
               <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-500/40">
                 ⭐ Meta Batida! Rumo à Supermeta
               </span>
-            ) : (
+            ) : hasGoal ? (
               <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800">
                 Mirando a Meta Base
               </span>
+            ) : (
+              <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">Meta ainda não definida para este mês</span>
             )}
           </div>
 
           <div className="flex items-center gap-2 text-xs">
             <span className="text-slate-500 dark:text-slate-400">Meta:</span>
-            <span className="font-bold text-slate-800 dark:text-slate-200">{formatMoney(meta)}</span>
+            <span className="font-bold text-slate-800 dark:text-slate-200">{hasGoal ? formatMoney(meta) : '—'}</span>
             <span className="text-slate-400">•</span>
             <span className="text-amber-600 dark:text-amber-400 font-bold flex items-center gap-1">
               <Trophy className="w-3 h-3 text-amber-500" />
-              Supermeta: {formatMoney(superMeta)}
+              Supermeta: {hasGoal ? formatMoney(superMeta) : '—'}
             </span>
           </div>
         </div>
@@ -194,7 +197,7 @@ export const StoreGoalsHeader: React.FC<StoreGoalsHeaderProps> = ({
                 ? 'bg-gradient-to-r from-[#F59E0B] via-[#D97706] to-[#FBBF24] animate-pulse-gold'
                 : 'bg-gradient-to-r from-[#00E676] via-[#00C853] to-[#00DF81]'
             }`}
-            style={{ width: `${Math.max(5, displayPercentage)}%` }}
+            style={{ width: `${hasGoal ? Math.max(5, displayPercentage) : 0}%` }}
           >
             {/* Partículas de Fluxo em Canvas */}
             <StoreProgressBarParticles />
@@ -233,14 +236,14 @@ export const StoreGoalsHeader: React.FC<StoreGoalsHeaderProps> = ({
       {/* 3. OS CHIPS ORGÂNICOS FLUTUANTES (DO SPLIT 2) */}
       <div className="flex items-center gap-2.5 flex-wrap pt-1 border-t border-slate-100 dark:border-slate-800/80">
         
-        {/* CARDS DA META BASE (Exibidos enquanto a Meta Base NÃO for batida) */}
-        {!isMetaHit && (
+        {/* Indicadores da meta base permanecem visíveis durante todo o mês. */}
+        {(
           <>
             <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-xs shadow-2xs">
               <Sparkles className="w-3.5 h-3.5 text-emerald-500" />
               <span className="text-slate-600 dark:text-slate-300">Falta p/ Meta:</span>
               <span className="font-extrabold text-slate-900 dark:text-white">
-                {formatMoney(faltaMeta)}
+                {hasGoal ? formatMoney(faltaMeta) : 'Meta não cadastrada'}
               </span>
             </div>
 
@@ -248,21 +251,21 @@ export const StoreGoalsHeader: React.FC<StoreGoalsHeaderProps> = ({
               <TrendingUp className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
               <span className="text-slate-600 dark:text-slate-300">Ritmo Meta:</span>
               <span className="font-extrabold text-emerald-800 dark:text-emerald-300">
-                {formatMoney(ritmoMeta)}/dia
+                {hasGoal ? `${formatMoney(ritmoMeta)}/dia` : 'Meta não cadastrada'}
               </span>
-              <span className="text-[10px] text-slate-400">({diasRestantes}d úteis)</span>
+              {hasGoal && <span className="text-[10px] text-slate-400">({diasRestantes}d úteis)</span>}
             </div>
           </>
         )}
 
-        {/* CARDS DA SUPERMETA (Exibidos enquanto a Supermeta NÃO for batida) */}
-        {!isSuperMetaHit && (
+        {/* Indicadores da supermeta permanecem visíveis durante todo o mês. */}
+        {(
           <>
             <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200/80 dark:border-amber-900/60 text-xs shadow-2xs">
               <Sparkles className="w-3.5 h-3.5 text-amber-500" />
               <span className="text-slate-600 dark:text-slate-300">Falta p/ Super:</span>
               <span className="font-extrabold text-amber-900 dark:text-amber-300">
-                {formatMoney(faltaSuperMeta)}
+                {hasGoal ? formatMoney(faltaSuperMeta) : 'Meta não cadastrada'}
               </span>
             </div>
 
@@ -270,9 +273,9 @@ export const StoreGoalsHeader: React.FC<StoreGoalsHeaderProps> = ({
               <TrendingUp className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
               <span className="text-slate-600 dark:text-slate-300">Ritmo Super:</span>
               <span className="font-extrabold text-amber-900 dark:text-amber-300">
-                {formatMoney(ritmoSuperMeta)}/dia
+                {hasGoal ? `${formatMoney(ritmoSuperMeta)}/dia` : 'Meta não cadastrada'}
               </span>
-              <span className="text-[10px] text-slate-400">({diasRestantes}d úteis)</span>
+              {hasGoal && <span className="text-[10px] text-slate-400">({diasRestantes}d úteis)</span>}
             </div>
           </>
         )}

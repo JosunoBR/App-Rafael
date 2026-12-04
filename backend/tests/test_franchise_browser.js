@@ -215,6 +215,12 @@ async function main() {
 
   await logout();
   await login('ui_store_a');
+  await navigate('/loja');
+  await until(() => has('Fechamento diário'), 'portal da loja');
+  assert.equal(await browser.eval('Boolean(document.querySelector("form#store-closing-form"))'), true, 'Formulário de fechamento deve aparecer na página');
+  assert.equal(await has('Enviar para conferência'), true, 'Ação de envio deve permanecer disponível');
+  assert.equal(await has('Total do fechamento'), true, 'Resumo do fechamento deve aparecer na página');
+  console.log('Portal da loja: formulário existente integrado à página e calendário acessível');
   for (const module of modules.filter(name => name !== 'documents')) {
     await navigate(`/franquias/${module}`);
     await until(async () => (await h1()).split(' | ').length >= 3, `abrir ${module} na loja`);
@@ -422,6 +428,15 @@ async function main() {
   await clickText('article button', 'Consultar trilha de eventos');
   await until(() => has('revoked'), 'auditoria de revogação');
   console.log('Matriz: jornada encerrada e auditoria de revogação consultada');
+  await browser.eval(`(() => {
+    const user = JSON.parse(localStorage.getItem('mega12_user'));
+    localStorage.setItem('mega12_user', JSON.stringify({ ...user, token: 'invalid-token' }));
+  })()`);
+  await navigate('/unidades/caixa');
+  await until(() => browser.eval('Boolean(document.querySelector("input[type=password]"))'), 'redirecionar ao login após 401');
+  assert.equal(await has('Token de autenticação inválido ou expirado'), true, 'A tela de login deve explicar a sessão inválida');
+  assert.equal(await browser.eval('localStorage.getItem("mega12_user")'), null, 'Token inválido deve ser removido');
+  console.log('Sessão inválida: 401 abre o login com mensagem e remove o token');
 }
 
 main().catch(error => { console.error(error); process.exitCode = 1; }).finally(async () => {

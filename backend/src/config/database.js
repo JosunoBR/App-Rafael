@@ -1262,6 +1262,7 @@ async function getDatabase() {
   }
   require('../migrations/unitLoginSchema').ensureUnitLoginSchema(dbInstance);
   require('../migrations/goalsSchema').ensureGoalsSchema(dbInstance);
+require('../migrations/storeProductValidities').ensureStoreProductValidities(dbInstance);
   saveDatabaseToDisk();
 
   return dbInstance;

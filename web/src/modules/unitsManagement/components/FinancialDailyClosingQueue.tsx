@@ -673,17 +673,6 @@ export const FinancialDailyClosingQueue: React.FC<FinancialDailyClosingQueueProp
               {/* === MODO DE RETIFICAÇÃO PELO FINANCEIRO === */}
               {isAdjusting ? (
                 <div className="space-y-4">
-                  {/* Banner de Instrução do Ajuste */}
-                  <div className="p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800 text-xs">
-                    <div className="flex items-center gap-2 font-black text-amber-900 dark:text-amber-200 mb-1">
-                      <Edit3 className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
-                      <span>Retificação Direta pelo Financeiro (Matriz)</span>
-                    </div>
-                    <p className="text-amber-800/90 dark:text-amber-300/90 font-medium">
-                      O financeiro pode corrigir os valores divergentes diretamente aqui. Ao salvar, o caixa é homologado com registro de auditoria, sem necessidade de aguardar a unidade física.
-                    </p>
-                  </div>
-
                   {/* Comparativo de Totais */}
                   <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>

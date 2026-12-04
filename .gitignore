@@ -101,3 +101,6 @@ backend/data/calendar-memos/*
 !backend/data/calendar-memos/.gitkeep
 !backend/data/backups/.gitkeep
 
+
+# Local deploy guide (never commit)
+GUIA_COMMIT_E_DEPLOY_HOSTINGER.md
